@@ -2,10 +2,10 @@ Filebench is a file system and storage benchmark that can generate a large varie
 
 [[Features]]
 
-### Usage Example
+#### Usage Example
 
 
-## Support
+#### Support
 
 * If you encounter problems while using Filebench, use our [http://sourceforge.net/projects/filebench/forums/forum/452997 Help Forum]
 * If you think that you found a BUG, please report it using [http://sourceforge.net/tracker/?group_id=133644&atid=727883 Bug Tracking System]
