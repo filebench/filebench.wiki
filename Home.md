@@ -1,19 +1,9 @@
 # Introduction
 
-Filebench is a file system and storage benchmark that allows to generate a large variety of workloads. Unlike typical benchmarks it is very flexible and allows to minutely specify (any) applications' behaviour using extensive [[Workload Model Language]] (WML). Filebench uses loadable workload personalities to allow easy emulation of complex applications (e.g., mail, web, file, and database servers). Filebench is quick to set up and easy to use compared to deploying real applications.  It is also a handy tool for micro-benchmarking. 
+Filebench is a file system and storage benchmark that can generate a large variety of workloads. Unlike typical benchmarks it is extremely flexible and allows to specify an application's behavior using extensive [[Workload Model Language]] (WML). Users can either describe desired workloads from scratch or use (with or without modifications) workload personalities shipped with Filebench (e.g., mail, web, file, and database servers). Filebench is equally good for micro- and macro-benchmarking, it is quick to set up and easy to use compared to deploying real applications.
 
-# Features
 
-Filebench includes many features to facilitate file system benchmarking:
-
-* Multiple workload types support via loadable personalities
-* Ships with more than 40 pre-defined personalities, including the one that describe mail, web, file, and database servers behaviour
-* Easy to add new personalities using reach Workload Model Language (WML)
-* Multi-process and multi-thread workload support
-* Configurable directory hierarchies with depth, width, and file sizes set to given statistical distributions
-* Support of asynchronous I/O and process synchronization primitives 
-* Integrated statistics for throughput, latency, and CPU cycle counts per system call
-* Tested on Linux, FreeBSD, and Solaris platforms (should work for any POSIX-compliant Operating System)
+[[Features]]
 
 # Support
 
