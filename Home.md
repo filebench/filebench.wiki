@@ -1,5 +1,3 @@
-# Introduction
-
 Filebench is a file system and storage benchmark that can generate a large variety of workloads. Unlike typical benchmarks it is extremely flexible and allows to specify an application's behavior using extensive [[Workload Model Language]] (WML). Users can either describe desired workloads from scratch or use (with or without modifications) workload personalities shipped with Filebench (e.g., mail, web, file, and database servers). Filebench is equally good for micro- and macro-benchmarking, it is quick to set up and easy to use compared to deploying real applications.
 
 
