@@ -1,14 +1,36 @@
-Filebench is a file system and storage benchmark that can generate a large variety of workloads. Unlike typical benchmarks it is extremely flexible and allows to specify an application's behavior using extensive [[Workload Model Language]] (WML). Users can either describe desired workloads from scratch or use (with or without modifications) workload personalities shipped with Filebench (e.g., mail, web, file, and database servers). Filebench is equally good for micro- and macro-benchmarking, it is quick to set up and easy to use compared to deploying real applications.
+Filebench is a file system and storage benchmark that can generate a large variety of workloads. Unlike typical benchmarks it is extremely flexible and allows to specify application's I/O behavior using extensive [[Workload Model Language]] (WML). Users can either describe desired workloads from scratch or use (with or without modifications) workload personalities shipped with Filebench (e.g., mail-, web-, file-, and database-server workloads). Filebench is equally good for micro- and macro-benchmarking, quick to setup, and easy to use.
 
-[[Features]]
+#### Quick start guide
 
-#### Usage Example
+To quickly introduce a new user to Filebench we use two examples that demonstrate two typical Filebench work flows: 1) describe and generate user-defined workload 2) generate one of the predefined workloads. In both cases one first needs to install Filebench. It is as simple as cloning the repository (or downloading the tarball) and running traditional `configure`, `make`, and `make install` commands.
 
+##### Example 1: user-defined workloads
+
+First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a simple workload consisting of two processes with three threads each. Every thread continuously opens a file, then reads and closes it. Here is corresponding workload personality:
+
+```
+define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
+
+define process name="readerP",instances=2 {
+  thread name="readerT",instances=3 {
+    flowop openfile name="openOP",filesetname="testF"
+    flowop readwholefile name="readOP",filesetname="testF"
+    flowop closefile name="closeOP"
+  }
+}
+
+run
+```
+
+##### Example 2: Shipped Workload
+
+Second,
 
 #### Support
 
-* If you encounter problems while using Filebench, use our [http://sourceforge.net/projects/filebench/forums/forum/452997 Help Forum]
-* If you think that you found a BUG, please report it using [http://sourceforge.net/tracker/?group_id=133644&atid=727883 Bug Tracking System]
+Use GitHub's [Issues tracking system](https://github.com/filebench/filebench/issues) to ask questions about Filebench, report bugs, or request new features.
+
+[[Features]]
 
 # Getting and Installing Filebench
 
