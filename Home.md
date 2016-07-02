@@ -22,6 +22,10 @@ define process name="readerP",instances=2 {
 run
 ```
 
+XXX: explain the workload
+
+Assuming that the personality is saved in `readfiles.f` file, one can then generate corresponding workload by running readfile
+
 ##### Example 2: Shipped Workload
 
 Second,
