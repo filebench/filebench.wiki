@@ -33,7 +33,7 @@ Assuming that the personality is saved in `readfiles.f` file, one can then gener
 
 ##### Example 2: Pre-defined workloads
 
-Filebench comes with several predefined workloads which are also described WML, not differently than in  the [Example 1](#Example-1-User-defined-workloads) above. Workloads are located in the `workloads/` directory and are typically installed in `/usr/share/filebench
+Filebench comes with several predefined workloads which are also described WML, not differently than in  the [Example 1](#example-1-user-defined-workloads) above. Workloads are located in the `workloads/` directory and are typically installed in `/usr/share/filebench
 
 #### Support
 
