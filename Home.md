@@ -9,20 +9,23 @@ To quickly introduce a new user to Filebench we use two examples that demonstrat
 First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a simple workload consisting of two processes with three threads each. Every thread continuously opens a file, reads and then closes it. Here is the corresponding workload personality:
 
 ```
-define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
-
-define process name="readerP",instances=2 {
-  thread name="readerT",instances=3 {
-    flowop openfile name="openOP",filesetname="testF"
-    flowop readwholefile name="readOP",filesetname="testF"
-    flowop closefile name="closeOP"
-  }
-}
-
-run
+01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
+02
+03  define process name="readerP",instances=2 {
+04    thread name="readerT",instances=3 {
+05      flowop openfile name="openOP",filesetname="testF"
+06      flowop readwholefile name="readOP",filesetname="testF"
+07      flowop closefile name="closeOP"
+08    }
+09  }
+10
+11  run
 ```
 
-XXX: explain the workload
+Four main entities in Filebench are _filesets_, _processes_ consisting of _threads_, and _flowops_.
+In the first line we define a fileset  of 10,000 files of 16KiB size each in /tmp directory. Filebench will precreate all files before executing actual workload.
+
+In the third and fourth lines we define two identical processes consisting of three identical threads each. Every threads in Filebench repeats  flowops (operations) defined in it.
 
 Assuming that the personality is saved in `readfiles.f` file, one can then generate corresponding workload by running readfile
 
