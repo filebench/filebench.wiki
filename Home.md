@@ -4,7 +4,7 @@ Filebench is a file system and storage benchmark that can generate a large varie
 
 To quickly introduce a new user to Filebench we use two examples that demonstrate two different typical Filebench work flows: 1) describe a user-defined workload in WML and generate the workload; 2) generate one of the predefined Filebench workloads. In both cases one first needs to install Filebench. It is as simple as cloning the repository (or downloading the tarball) and running traditional `configure`, `make`, and `make install` commands.
 
-##### Example 1: user-defined workloads
+##### Example 1: User-defined workloads
 
 First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a simple workload consisting of two processes with three threads each. Every thread continuously opens a file, then reads and closes it. Here is corresponding workload personality:
 
@@ -26,7 +26,7 @@ XXX: explain the workload
 
 Assuming that the personality is saved in `readfiles.f` file, one can then generate corresponding workload by running readfile
 
-##### Example 2: Shipped Workload
+##### Example 2: Pre-defined workloads
 
 Second,
 
