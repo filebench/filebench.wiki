@@ -2,7 +2,7 @@ Filebench is a file system and storage benchmark that can generate a large varie
 
 #### Quick start guide
 
-To quickly introduce a new user to Filebench we use two examples that demonstrate two different typical Filebench work flows: 1) describe and generate user-defined workload 2) generate one of the predefined workloads. In both cases one first needs to install Filebench. It is as simple as cloning the repository (or downloading the tarball) and running traditional `configure`, `make`, and `make install` commands.
+To quickly introduce a new user to Filebench we use two examples that demonstrate two different typical Filebench work flows: 1) describe a user-defined workload in WML and generate the workload 2) generate one of the predefined workloads. In both cases one first needs to install Filebench. It is as simple as cloning the repository (or downloading the tarball) and running traditional `configure`, `make`, and `make install` commands.
 
 ##### Example 1: user-defined workloads
 
