@@ -6,7 +6,7 @@ To quickly introduce a new user to Filebench we use two examples that demonstrat
 
 ##### Example 1: User-defined workloads
 
-First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a simple workload consisting of two processes with three threads each. Every thread continuously opens a file, reads and then closes it. Here is the corresponding workload personality:
+First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a very simple workload consisting of two processes with three threads each. Every thread continuously opens a file, reads and then closes it. Here is the corresponding workload personality:
 
 ```
 01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
@@ -19,13 +19,17 @@ First step is to create the description of the workload (so called workload pers
 08    }
 09  }
 10
-11  run
+11  run 60
 ```
 
 Four main entities in Filebench are _filesets_, _processes_ consisting of _threads_, and _flowops_.
-In the first line we define a fileset  of 10,000 files of 16KiB size each in /tmp directory. Filebench will precreate all files before executing actual workload.
+In the first line we define a fileset containing 10,000 files of 16KiB size each in /tmp directory. Filebench will precreate all files before executing actual workload.
 
-In the third and fourth lines we define two identical processes consisting of three identical threads each. Every threads in Filebench repeats  flowops (operations) defined in it.
+In the third and fourth lines we define two identical processes each consisting of three identical threads. Every thread in Filebench repeats flowops (operations) defined in it in a loop. Lines 05-06 describe the flowops that constitute the threads: open an file in testF fileset, read the file  completely, and close it.
+
+Finally, in the 11th line we indicate to run the workload for 60 seconds.
+
+In more complex workloads one can define any number of filesets, multiple different processes and threads, use a variety of flowops and attributes. Refer to  [complete WML vocabulary](Workload Model Language) for more details.
 
 Assuming that the personality is saved in `readfiles.f` file, one can then generate corresponding workload by running readfile
 
