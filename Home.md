@@ -33,11 +33,25 @@ Assuming that the personality is saved in `readfiles.f` file, one can then gener
 
 ##### Example 2: Pre-defined workloads
 
-Filebench comes with several predefined workloads which are also described WML, not differently than in  the [Example 1](#example-1-user-defined-workloads) above. Workloads are located in the `workloads/` directory and are typically installed in `/usr/share/filebench
+Filebench comes with several predefined workloads which are also described in WML, not differently than the workload in [Example 1](#example-1-user-defined-workloads) above. In the source code tree, workloads are located in the `workloads/` directory and are typically installed in `/usr/local/share/filebench/workloads/` during `make install` (though this can differ from one installation to another).
+
+We do **not** recommend to use workload files from `workloads/` (or `/usr/local/share/filebench/workloads/`) directly. The main reason is that these workloads are not sized (e.g., in terms of the dataset sizes) to any particular system. E.g., the initial dataset size of webserver workload is only slightly larger than 16MiB, which is typically not what you want to test a system with, e.g., 32GiB of available cach.
+
+So, instead, copy webserver workload to any other directory:
+
+`cp /usr/local/share/filebench/workloads/webserver.f mywebserver.f`
+
+Then increase the dataset size by setting the number of files (`entries` attribute of a fileset) to an appropriate value. Finally, run the workload:
+
+`filebench -f mywebserver.f`
+
+[[Scaling Filebench Workloads]] page contains extended discussion on how to scale Filebench workloads.
 
 #### Support
 
 Use GitHub's [Issues tracking system](https://github.com/filebench/filebench/issues) to ask questions about Filebench, report bugs, or request new features.
+
+
 
 [[Features]]
 
