@@ -2,7 +2,7 @@ Filebench is a file system and storage benchmark that can generate a large varie
 
 #### Quick start guide
 
-To quickly introduce a new user to Filebench we use two examples that demonstrate two different typical Filebench work flows: 1) describe a user-defined workload in WML and generate the workload; 2) generate one of the predefined Filebench workloads. In both cases one first needs to install Filebench. It is as simple as cloning the repository (or downloading the tarball) and running traditional `configure`, `make`, and `make install` commands.
+To quickly introduce a new user to Filebench we use two examples that demonstrate two different typical Filebench work flows: 1) describe a user-defined workload in WML and generate the workload; 2) generate one of the predefined Filebench workloads. In both cases one first needs to install Filebench. It is as simple as cloning the repository (or downloading the tarball) and running traditional `configure`, `make`, and `sudo make install` commands.
 
 ##### Example 1: User-defined workloads
 
@@ -54,18 +54,6 @@ Use GitHub's [Issues tracking system](https://github.com/filebench/filebench/iss
 
 
 [[Features]]
-
-# Getting and Installing Filebench
-
-Filebench is distributed as a compressed tar-ball with sources. Download the newest version of Filebench [http://sourceforge.net/projects/filebench/ here]. Uncompress it and follow the regular procedure for building UNIX sources:
-
-* <code>./configure</code>
-* <code>make</code>
-* <code>sudo make install</code>
-
-If all of these steps complete successfully, you're ready to run Filebench. In case you run into compilation error or warning, please, report it using [http://sourceforge.net/tracker/?group_id=133644&atid=727883 Bug Tracking System].
-
-Filebench does not have any mandatory program/library dependencies except libc. If you want command line auto-completion to work in Filebench you need to install [http://www.astro.caltech.edu/~mcs/tecla/ libtecla] prior to Filebench.
 
 # Files in the Installation
 
