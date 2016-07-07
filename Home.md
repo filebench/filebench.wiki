@@ -6,7 +6,7 @@ To quickly introduce a new user to Filebench we use two examples that demonstrat
 
 ##### Example 1: User-defined workloads
 
-First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a very simple workload consisting of two processes with three threads each. Every thread continuously opens a file, reads and then closes it. Here is the corresponding workload personality:
+First step is to create the description of the workload (so called workload personality) in WML language. Typically, workload personalities are stored in files with `.f` extension. In this example we describe a very simple workload consisting of two processes with three threads each. Every thread continuously picks a file among many, reads it, and then closes the file. Here is the corresponding workload personality:
 
 ```
 01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
