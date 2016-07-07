@@ -57,6 +57,7 @@ Use GitHub's [Issues tracking system](https://github.com/filebench/filebench/iss
 
 #### Useful Resources
 
+* [Filebench: A Flexible Framework for File System Benchmarking](https://www.usenix.org/system/files/login/articles/login_spring16_02_tarasov.pdf) article in ;login; magazine, Spring 2016, Vol. 41, No. 1 is a gentle but quite detailed introduction to Filebench.
 * Workload Model Language
 * Tutorial on WML
 * Features
