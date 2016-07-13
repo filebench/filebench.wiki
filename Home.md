@@ -53,11 +53,11 @@ Then edit the copied file to increase the dataset size by setting the number of 
 
 #### Support
 
-Use GitHub's [Issues tracking system](https://github.com/filebench/filebench/issues) to ask questions about Filebench, report bugs, or request new features. [Issues](https://github.com/filebench/filebench/issues) is the central hub for both user support and bug tracking.
+Use GitHub's [issue tracking system](https://github.com/filebench/filebench/issues) to ask questions about Filebench, report bugs, or request new features. [Issues](https://github.com/filebench/filebench/issues) is the central hub for both user support and bug tracking.
 
 #### Useful Resources
 
-* [Filebench: A Flexible Framework for File System Benchmarking](https://www.usenix.org/system/files/login/articles/login_spring16_02_tarasov.pdf) article in ;login; magazine, Spring 2016, Vol. 41, No. 1 is a gentle but quite detailed introduction to Filebench.
+* [Filebench: A Flexible Framework for File System Benchmarking](https://www.usenix.org/system/files/login/articles/login_spring16_02_tarasov.pdf) article in ;login; magazine, Spring 2016, Vol. 41, No. 1 is a gentle but sufficiently detailed introduction to Filebench.
 * [[Workload Model Language]]
 * Tutorial on WML
 * Features
