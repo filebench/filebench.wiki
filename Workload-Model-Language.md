@@ -36,9 +36,11 @@ For example, a random I/O workload in the f language could be represented by the
 We also introduce flow synchronization between flows; to facilitate  replication of inter-flow constraints as seen in real applications. For example, a database workload may consist of two critical process which are dependent on each other. The flow operation loop for each will be linked in this case:
 
 <pre>
-  {read, read, read, block on other flowop} <--+
-                                               |
-  {write, write, write, wakeup other flowop}  -+
+
+  {read, read, read, block on other flowop}  -
+                                             |
+  {write, write, write, wakeup other flowop} -
+
 </pre>
 
 A simple database representation consisting of three processes would be represented by:
