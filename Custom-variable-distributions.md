@@ -10,8 +10,8 @@ DOMAIN: [a;b]
 
 <math> E(a,b) = {(b - a) \over 2} </math>
 
-[[File:uniform-pdf.png]]
-[[File:uniform-cdf.png]]
+[[images/Uniform-PDF.png]]
+[[images/Uniform-CDF.png]]
 
 == Exponential Distribution ==
 
@@ -23,8 +23,8 @@ DOMAIN: <math> [0:+\infty) </math>
 
 <math> E(\lambda) = {1 \over \lambda}  </math>
 
-[[File:Exponential-pdf.png]]
-[[File:Exponential-cdf.png]]
+[[images/Exponential-PDF.png]]
+[[images/Exponential-CDF.png]]
 
 == Erlang and Gamma Distributions ==
 
@@ -40,8 +40,8 @@ In Erlang distribution <math>k</math> is an integer. In Gamma distribution <math
 
 NOTICE: <math>\gamma()</math> above is a '''non-normalized''' incomplete gamma function. Gnuplot's <math>igamma()</math> function, however, is already '''normalized''' (i.e., divided by <math>\Gamma(k)</math>).
 
-[[File:Erlang-Gamma-PDF.png]]
-[[File:Erlang-Gamma-CDF.png]]
+[[images/Erlang-Gamma-PDF.png]]
+[[images/Erlang-Gamma-CDF.png]]
 
 == Weibull Distribution ==
 
@@ -53,8 +53,8 @@ DOMAIN: <math> [0:+\infty] </math>
 
 <math> E(k, \lambda) = \lambda \Gamma(1 + {1 \over k})</math>
 
-[[File:Weibull-PDF.png]]
-[[File:Weibull-CDF.png]]
+[[images/Weibull-PDF.png]]
+[[images/Weibull-CDF.png]]
 
 == Normal Distribution ==
 
@@ -66,8 +66,8 @@ DOMAIN: <math> [-\infty:+\infty] </math>
 
 <math> E(\mu, \sigma) = \mu </math>
 
-[[File:Normal-PDF.png]]
-[[File:Normal-CDF.png]]
+[[images/Normal-PDF.png]]
+[[images/Normal-CDF.png]]
 
 == Log-normal Distribution ==
 
@@ -79,5 +79,5 @@ DOMAIN: <math> [0; +\infty) </math>
 
 <math> E(\mu, \sigma) = e^{\mu + {\sigma^2 \over 2}} </math>
 
-[[File:Log-normal-PDF.png]]
-[[File:Log-normal-CDF.png]]
+[[images/Log-normal-PDF.png]]
+[[images/Log-normal-CDF.png]]
