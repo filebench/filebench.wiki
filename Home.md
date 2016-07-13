@@ -6,7 +6,7 @@ Filebench is a file system and storage benchmark that can generate a large varie
 
 To quickly introduce a new user to Filebench we use two examples that demonstrate two different typical Filebench work flows: 1) describe a user-defined workload in [WML](Workload Model Language) and generate the workload; 2) generate one of the predefined Filebench workloads. In both cases one first needs to install Filebench. It is as simple as downloading the [release tarball](https://github.com/filebench/filebench/releases), unpacking it, and then running traditional `configure`, `make`, and `sudo make install` commands. It is a bit more complicated if you want to build Filebench from the sources in git repository and you can read more about it [here](Building and Installing Filebench).
 
-The description in this guide assumes that you use **Filebench 1.5-alpha01** or higher.
+The description in this guide assumes that you use **Filebench 1.5-alpha1** or higher.
 
 ##### Example 1: User-defined workloads
 
