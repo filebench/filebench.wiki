@@ -1,6 +1,6 @@
-This page describes random distributions supported by Filebench
+This page describes custom distributions supported by Filebench.
 
-== Uniform Distribution ==
+#### Uniform Distribution
 
 DOMAIN: [a;b]
 
@@ -13,7 +13,7 @@ DOMAIN: [a;b]
 [[images/Uniform-PDF.png]]
 [[images/Uniform-CDF.png]]
 
-== Exponential Distribution ==
+#### Exponential Distribution
 
 DOMAIN: <math> [0:+\infty) </math>
 
@@ -26,7 +26,7 @@ DOMAIN: <math> [0:+\infty) </math>
 [[images/Exponential-PDF.png]]
 [[images/Exponential-CDF.png]]
 
-== Erlang and Gamma Distributions ==
+#### Erlang and Gamma Distributions
 
 DOMAIN: <math> [0:+\infty) </math>
 
@@ -43,7 +43,7 @@ NOTICE: <math>\gamma()</math> above is a '''non-normalized''' incomplete gamma f
 [[images/Erlang-Gamma-PDF.png]]
 [[images/Erlang-Gamma-CDF.png]]
 
-== Weibull Distribution ==
+#### Weibull Distribution
 
 DOMAIN: <math> [0:+\infty] </math>
 
@@ -56,7 +56,7 @@ DOMAIN: <math> [0:+\infty] </math>
 [[images/Weibull-PDF.png]]
 [[images/Weibull-CDF.png]]
 
-== Normal Distribution ==
+#### Normal Distribution
 
 DOMAIN: <math> [-\infty:+\infty] </math>
 
@@ -69,7 +69,7 @@ DOMAIN: <math> [-\infty:+\infty] </math>
 [[images/Normal-PDF.png]]
 [[images/Normal-CDF.png]]
 
-== Log-normal Distribution ==
+#### Log-normal Distribution
 
 DOMAIN: <math> [0; +\infty) </math>
 
