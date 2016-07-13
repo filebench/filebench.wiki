@@ -39,7 +39,7 @@ Assuming that the personality is saved in `readfiles.f` file, one can then gener
 
 Filebench comes with several predefined micro- and macro-workloads (e.g., webserver, fileserver, mailserver) which are also described in WML, not differently than the workload in [Example 1](#example-1-user-defined-workloads) above. In the source code tree, workloads are located in the `workloads/` directory and are typically installed in `/usr/local/share/filebench/workloads/` during `make install` (though this can differ from one installation to another).
 
-We do **not** recommend to use workload files from `workloads/` or `/usr/local/share/filebench/workloads/` directories directly. The main reason is that these workloads **are not properly sized** (e.g., in terms of the dataset sizes) to a particular system. For instance, the initial dataset size of webserver workload is only slightly larger than 16MiB, which typically is not the size you want to test the system containing multiple gigabytes of RAM with.
+We do **not** recommend to directly use workload files from `workloads/` or `/usr/local/share/filebench/workloads/` directories. The main reason is that these workloads **are not properly sized** (e.g., in terms of the dataset sizes) to a particular system. For instance, the initial dataset size of webserver workload is only slightly larger than 16MiB, which typically is not the size you want to test the system containing multiple gigabytes of RAM with.
 
 So, instead, copy webserver workload to any other directory:
 
