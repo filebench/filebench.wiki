@@ -14,119 +14,79 @@ Global parameters are set, Entities and Flowops created and benchmark runs are c
 
 The ''eventgen'' command sets the rate (per second) at which internal Filebench events are generated. Events are then used by ''eventlimit'', ''iopslimit'', ''opslimit'', and ''bwlimit'' flowops. If there are no events available then a flowop blocks until new events are posted. There is one general pool of events used by all flowops in all threads.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Example:'''
 
-eventgen rate = 100
+> eventgen rate = 100
 
-|}
 
-==== echo ====
+### echo
 
 The ''echo'' command prints text to the standard output. The text should be enclosed in quotes and can contain variables. It is usually used to print workload description.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Example:'''
+> echo "Number of files in workload is $files"
 
-echo "Bringover Version 1.12"
+### enable
 
-echo "Number of files in workload is $files"
+#### lathist
 
-|}
-
-
-==== enable ====
-
-===== lathist =====
 Enables per-flowop latency histograms. Disabled by default.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
+> enable lathist
 
-enable lathist
-
-|}
-
-===== multi =====
+#### multi
 
 Enables  multinode mode. Disabled by default. One has to specify master's hostname and client's name.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-
 enable multi master=<hostname>,client=<clientname>
 
-|}
-
-==== run ====
+### run
 
 Do a file bench run. Calls routines to create file sets, files, and processes. It resets the statistics counters, then sleeps for the runtime passed as an argument to it on the command line in 1 second increments. When it is finished sleeping, it collects a snapshot of the statistics and ends the run.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-run runtime|$integervarname
-|}
+> run runtime|$integervarname
 
-==== set ====
+### set
 
 Set searches for the varname supplied as the first argument and if not found creates a new var of that name. It then supplies the integer, string, or $varname value on the rest of the line to it.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-set $<varname> = [ true | false | <integer> | <double> | "<string>" | $<othervarname>
+> set $<varname> = [ true | false | <integer> | <double> | "<string>" | $<othervarname>
 
-set $<random varname>.type = [ uniform | gamma | tabular ]
+> set $<random varname>.type = [ uniform | gamma | tabular ]
 
-set $<random varname>.randsrc = [ urandom | rand48 ]
+> set $<random varname>.randsrc = [ urandom | rand48 ]
 
-set $<random varname>.[ gamma | mean | min | round | seed ] = <value>
+> set $<random varname>.[ gamma | mean | min | round | seed ] = <value>
 
-set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}
-|}
+> set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}
 
-==== set mode ====
+### set mode
 
 The ''set mode'' command is used to put Filebench into various special modes of operation. It is followed by a subcommand, of which ''quit'' is the only one presently defined. The default is ''quit timeout'', which ends the run when the runtime specified in a ''run'' command has expired or when an explicit ''shutdown'' command is encountered. If the workload is expected to end when it runs out of resources, such as files to delete, then use either ''quit alldone'' to quit once all the threads have quit because of resource exhaustion, or ''quit firstdone'', to quit as soon as the first thread detects resource exhaustion.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-set mode quit [ timeout | alldone | firstdone ]
-|}
+> set mode quit [ timeout | alldone | firstdone ]
 
-==== shutdown ====
+
+### shutdown
 
 Shuts down filebench if ''process'' or ''processes'' is specified as an argument. Anything else is currently an error.
  
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-shutdown process[es]
-|}
+> shutdown process[es]
 
-==== system ====
+### system
 
 Executes quoted UNIX command, waits for the command to finish, and prints its output to the screen.
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
+> system "<unixcommand>"
 
-system "<unixcommand>"
+> system "echo 3 > /proc/sys/vm/drop/caches"
 
-|}
+> system "ls $dir"
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Examples:'''
 
-system "echo 3 > /proc/sys/vm/drop/caches"
-
-system "ls $dir"
-
-|}
-
-==== define ====
+### define
 
 Defines filesets, files,  processes, and flowops.
 
-===== fileset =====
+#### fileset
 
 Information about a group of related files (e.g., all html files accessed by a Web-server) is contained in a ''fileset'' entity. Fileset entities are specified using the ''define fileset'' command. The ''define fileset'' command must provide a ''name'' for the fileset and the ''path'' to the directory where the files will reside. In addition, a number of optional attrobites are allowed.
 
