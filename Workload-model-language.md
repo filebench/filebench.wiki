@@ -222,7 +222,7 @@ The workload language defines the following entities:
 
 This section will cover all the entities except for the flowops, which have their own section following this one.
 
-==== vars ====
+### vars
 
 A workload model can make use of variables, known as ''vars'' from within the model. Vars can be user defined, Filebench internally defined items, or externally defined environment variables. All vars are identified by a string preceded by a dollar sign "$". User defined vars can be created and assigned either integer or string values using the ''set'' command. Internal vars can be accessed by specifying the appropriate name enclosed in braces, while environment vars can be accessed by specifying the appropriate name enclosed in parentencies.
 
@@ -237,7 +237,7 @@ $(environment_varname)
 
 Variables can be used to set attributes for files, filesets, processes, threads, and flowops. Each var can hold either a boolean, 64 bit unsigned integer, double, or character string, or be empty.
 
-===== Regular vars =====
+#### Regular vars
 
 Regular, user defined vars can be set to a value with a ''set'' command.
 
@@ -246,7 +246,7 @@ Regular, user defined vars can be set to a value with a ''set'' command.
 set $<user_defined_varname> = [true | false | <positive integer value> | <double precision floating point value> | <character string>]
 |}
 
-===== Random Vars =====
+#### Random vars 
 
 Random variables are user defined entities that are defined with a random distribution which is used to pick a random value to return with each use. The are created with a ''define randvar'' command, and may have individual parameters set with ''set'' commands. The are used just like regular variables, but return a different value each time they are accessed. They are particularly useful with flowops.
 
@@ -263,7 +263,7 @@ define randvar name = $<user_defined_varname>, [type=[uniform | gamma | table]]
 set $<user_defined_varname>.<attribute name> = <value>
 |}
 
-==== Processes and Threads Entities ====
+### Processes and Threads Entities
 
 A Filebench process represents and operating system process and contains one or more threads. In turn, each Filebench thread represents an operating system thread of control and contains a collection of flowops. The following example illustrates how to specify a process, thread and collection of flowops.
 
@@ -283,7 +283,7 @@ define process name=filewriter,instances=1
 </pre>
 |}
 
-==== process ====
+#### process
 
 Process entities are used to hold attributes and other information about each operating system process. The ''define'' command is used to instantiate a given process entity, which may spawn multiple, identical copies if ''instances'' is specified as greater than 1 (the default is 1). The process(es) corresponding to the process entity may be run at a lower priority level by setting a value for the ''nice'' attribute.
 
@@ -300,7 +300,7 @@ define process name=<process name> [,instances=<number of instances>] [,nice=<ad
 }
 |}
 
-==== thread ====
+#### thread
 
 Thread entities are used to hold attributes and other information about each operating system thread. They are defined within a process definition, and become part of that process, which may spawn multiple, identical copies if ''instances'' is specified as greater than 1 (the default is 1).
 
