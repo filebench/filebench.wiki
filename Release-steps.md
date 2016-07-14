@@ -9,7 +9,7 @@ This page lists the steps necessary to publish Filebench releases.
 4. After a release is done on Github it will automatically appear on Sourceforge. Note: it might take several minutes for Sourceforge to pull the new release.
 
 To include autotool scripts in the release, you need to manually generate the release archives and upload them to Github during the release drafting process. The following script can generate the `.tar.gz` and `.zip` archives for you:
-```
+```bash
   1 #!/bin/bash
   2 # Run from within git repo to generate the release archives
   3 
