@@ -49,7 +49,7 @@ Then edit the copied file to increase the dataset size by setting the number of 
 
 `filebench -f mywebserver.f`
 
-[[Scaling Filebench Workloads]] page contains extended discussion on how to scale Filebench workloads.
+[[Scaling Filebench workloads]] page contains extended discussion on how to scale Filebench workloads.
 
 #### Support
 
