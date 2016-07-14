@@ -10,10 +10,20 @@
   * How do we work with tabular distributions?
     * Use floating points in describing probabilities in tabular distribution
   * How do we go around dirgamma?
+* Predictable random numbers (seed=) for reproducible experiments
 * Cleanup README, README_COND_COMP, NEWS, AUTHORS and maybe other related files
 * Support floating-point constants and variables
 * Review shipped workload personalities
-
+* Add offset parameter
+* Review ioprio support
+* Create and start using functional and regression testing infrastructure
+* Revisit part-by-part Filebench execution flows (e.g., create-fileset, create-proc, stat_snap)
+* Support and test Solaris and FreeBSD
+* Fix oltp.f workload
+* Why do we use -D_REENTRANT?
+* leafdirs attributes for filesets does not work correctly: entry names for files collide with entry names for leafdirs. Is this problem still there?
+* Resurrect multi-client support
+* 
 
 ### Web
 
