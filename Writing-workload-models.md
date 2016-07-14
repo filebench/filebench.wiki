@@ -1,7 +1,7 @@
 ## This page is outdated and is under restructuring.
 
 
-For complete definition of the language goto [[Workload Model Language]]
+For complete definition of the language goto [[Workload model language]] description.
 
 === Basic Structure of a Flow Language (.f) file ===
 
