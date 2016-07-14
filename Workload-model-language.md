@@ -2,7 +2,7 @@
 
 For a tutorial on WML read [[Writing workload models]].
 
-FileBench uses a synthetic application model description which can be used to derive analytic models and reconstruct the footprint of the application; allowing predictions and characterization but with greatly reduced time and cost.
+Filebench uses a synthetic application model description which can be used to derive analytic models and reconstruct the footprint of the application; allowing predictions and characterization but with greatly reduced time and cost.
 
 The language allows accurate representation of application workloads and thus facilitates prediction, modeling and measurement of system performance.
 
@@ -334,7 +334,7 @@ set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}
 
 ==== set mode ====
 
-The ''set mode'' command is used to put FileBench into various special modes of operation. It is followed by a subcommand, of which ''quit'' is the only one presently defined. The default is ''quit timeout'', which ends the run when the runtime specified in a ''run'' command has expired or when an explicit ''shutdown'' command is encountered. If the workload is expected to end when it runs out of resources, such as files to delete, then use either ''quit alldone'' to quit once all the threads have quit because of resource exhaustion, or ''quit firstdone'', to quit as soon as the first thread detects resource exhaustion.
+The ''set mode'' command is used to put Filebench into various special modes of operation. It is followed by a subcommand, of which ''quit'' is the only one presently defined. The default is ''quit timeout'', which ends the run when the runtime specified in a ''run'' command has expired or when an explicit ''shutdown'' command is encountered. If the workload is expected to end when it runs out of resources, such as files to delete, then use either ''quit alldone'' to quit once all the threads have quit because of resource exhaustion, or ''quit firstdone'', to quit as soon as the first thread detects resource exhaustion.
 
 {| align="center" width="90%" cellspacing="0" border="1"
 |align="left" |'''Syntax:'''
@@ -533,7 +533,7 @@ This section will cover all the entities except for the flowops, which have thei
 
 ==== vars ====
 
-A workload model can make use of variables, known as ''vars'' from within the model. Vars can be user defined, FileBench internally defined items, or externally defined environment variables. All vars are identified by a string preceded by a dollar sign "$". User defined vars can be created and assigned either integer or string values using the ''set'' command. Internal vars can be accessed by specifying the appropriate name enclosed in braces, while environment vars can be accessed by specifying the appropriate name enclosed in parentencies.
+A workload model can make use of variables, known as ''vars'' from within the model. Vars can be user defined, Filebench internally defined items, or externally defined environment variables. All vars are identified by a string preceded by a dollar sign "$". User defined vars can be created and assigned either integer or string values using the ''set'' command. Internal vars can be accessed by specifying the appropriate name enclosed in braces, while environment vars can be accessed by specifying the appropriate name enclosed in parentencies.
 
 {| align="center" width="90%" cellspacing="0" border="1"
 |align="left" |'''Var Name Syntax:'''
