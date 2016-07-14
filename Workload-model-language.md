@@ -331,11 +331,11 @@ Some of the flowop syntax is common to all flowops. They are defined with the ''
 flowop <operation type name> name=<name> [,iters=<number of iterations per invocation>] [additional attributes...] 
 |}
 
-==== Flowop I/O Operations ====
+### Flowop I/O Operations
 
 Reading and writing to files and filesets. On opening or creating a file, a file descriptor number can be specified, which will save the returned file descriptor for later use. Then operations on the already open file can reference it by its file descriptor number. Other read and write flowops will implicitly open a file for use if the filename or fileset name is provided without a file descriptor number. For filesets, specific files can be accessed by passing a file index number to the flowop, which can be obtained from a random variable to provide random file accesses. Otherwise files will be accessed round robin style.
 
-===== read =====
+#### read
 
 Emulate posix ''read'' or ''pread''. The flowop must include either a fileset or filename attribute. If a ''fileset'' attribute is supplied, the read operation will be done to a file from the fileset. Otherwise it will read the file specified by the ''filename'' attribute. If a fileset is specified along with an ''fd'' attribute, than the referenced file will be read. Otherwise the default ''fd=0'' will be used or, if the ''opennext'' attribute is set, the flowop will pick the next file in sequence to read. If the file is not already open, this flowop will open it, using the ''directio'' and ''dsync'' attributes as described for the ''openfile'' flowop. The actual read is done to a random offset in the threadflow's thread memory, with a size set by the ''iosize'' attribute and at a random disk offset within the working set size if the ''random'' attribute is set, or at the next sequential location. The ''workingset'' attribute specifies the working set size for use in choosing the random disk offset.
 
@@ -344,7 +344,7 @@ Emulate posix ''read'' or ''pread''. The flowop must include either a fileset or
 flowop read name=<name>,  filename|fileset=<fname>, iosize=<size> [,directio] [,dsync] [,iters=<count>] [,random] [,opennext] [,workingset=<size>] [,fd=<file-desc-number>] [,index=<file-index>]
 |}
 
-===== readwholefile =====
+#### readwholefile
 
 Emulate a ''read'' of a whole file. The file from the supplied fileset ''fname'' that is referenced by the ''fd'' attribute (if it is supplied) or by the default ''fd=0'', must be open. Reading from ordinary files (fileobjs, as would be specified by the ''filename'' attribute) is not currently supported. The ''readwholefile'' flowop then reads from the beginning of the file to the end, using zero or more ''iosize'' reads, followed by a read of whatever remaining, less than ''iosize'' amount, needs to be read. If ''iosize'' is not defined or set to zero, then the file will be read in one read of ''filesize'' bytes.
 
@@ -353,7 +353,7 @@ Emulate a ''read'' of a whole file. The file from the supplied fileset ''fname''
 flowop readwholefile name=<name>, fileset=<fname>, iosize=<size>, [,iters=<count>] [,fd=<file-desc-number>] [,index=<file-index>]
 |}
 
-===== write =====
+#### write
 
 Emulate a ''write'' to a file. The size of the write is specified by the ''iosize'' attribute. If a fileset is specified, it writes to a file from the fileset referenced by the fd attribute, if it is supplied, to the default ''fd=0'' file, or to the next file of the sequence if the ''opennext'' attribute is set. If a ''filename'' attribute is supplied instead, it will write to the named file. If the file is not already open, this flowop will open it, using the ''directio'' and ''dsync'' attributes as described for the ''openfile'' flowop. The flowop's ''workingset'' attribute  will be used to set the maximum file size if it is non-zero, otherwise the filesetentry's fse_size will be used. The actual write is done to a random offset in the threadflow's thread memory, with a size set by the ''iosize'' attribute and at a random disk offset within the working set size if the ''random'' attribute is set, or at the next sequential location.
 
@@ -362,7 +362,7 @@ Emulate a ''write'' to a file. The size of the write is specified by the ''iosiz
 flowop write name=<name>, filename|fileset=<fname>, iosize=<size> [,directio] [,dsync] [,iters=<count>] [,random] [,opennext] [,workingset=<size>] [,fd=<file-desc-number>] [,index=<file-index>]
 |}
 
-===== writewholefile =====
+#### writewholefile
 
 Emulate a ''write'' of a whole file.  The size of the file is taken from a filesetentry identified by the ''srcfd'' attribute, while the file used for the write is identified by the ''fd'' attribute. Both default to the filesetentry associated with ''fd=0''. Does multiple writes of ''iosize'' length until full file has been written. 
 If ''iosize'' is not defined or set to zero, then a single write of the size of the source file is done.
@@ -372,7 +372,7 @@ If ''iosize'' is not defined or set to zero, then a single write of the size of 
 flowop writewholefile name=<name>, fileset=<fname>, iosize=<size> [,dsync] [,iters=<count>] [,srfd=<source file desc num>] [,fd=<file-desc-number>] [,index=<file-index>]
 |}
 
-===== appendfile =====
+#### appendfile
 
 Emulate a fixed size append to a file. Will append data to a file chosen from a fileset if one is specified with the ''fileset'' attribute, or if the ''fd'' attribute is non zero and the attribute's file associated with the file descriptor is open. If a fileset is specified but the referenced file is not open, ''appendfile'' will open it. If no fileset or non-zero ''fd'' attribute is specified, then a file named by the ''filename'' attribute will be used. If no appropriate file can be found, filebench will terminate. While the ''workingset'' attribute is accepted, it is not currently used. Thus the repeated invocation on the flowop for a given file will cause the file to grow arbitrarily large. The size of each append is set by the ''iosize'' attribute.
 
@@ -381,7 +381,7 @@ Emulate a fixed size append to a file. Will append data to a file chosen from a 
 flowop appendfile name=<name>, filename|fileset=<fname>, iosize=<size>\  [,dsync] [,iters=<count>] [,workingset=<size>] [,fd=<file-desc-number>][,index=<file-index>]
 |}
 
-===== appendfilerand =====
+#### appendfilerand
 
 Emulate a random size append to a file. Will append data to a file chosen from a fileset if one is specified with the ''fileset'' attribute, or if the ''fd'' attribute is non zero and the attribute's file associated with the file descriptor is open. If a fileset is specified but the referenced file is not open, ''appendfile'' will open it. If no fileset or non-zero ''fd'' attribute is specified, then a file named by the ''filename'' attribute will be used. If no appropriate file can be found, filebench will terminate. While the ''workingset'' attribute is accepted, it is not currently used. Thus the repeated invocation on the flowop for a given file will cause the file to grow arbitrarily large. A write to the current end of the file with a random transfer size of at most ''iosize'' bytes is done. 
 
@@ -390,11 +390,11 @@ Emulate a random size append to a file. Will append data to a file chosen from a
 flowop appendfilerand name=<name>, filename|fileset=<fname>, iosize=<size>\  [,dsync] [,iters=<count>] [,workingset=<size>] [,fd=<file-desc-number>] [,index=<file-index>]
 |}
 
-==== File Meta Data Flowops ====
+#### File Meta Data Flowops
 
 Opening, closing and stating files and filesets. On opening or creating a file, a file descriptor number can be specified, which will save the returned file descriptor for later use. Then operations on the already open file can reference it by its file descriptor number. For filesets, specific files can be opened or created by passing a file index number to the flowop, which can be obtained from a random variable to provide random file accesses. Otherwise files will be accessed round robin style.
 
-===== createfile =====
+#### createfile
 
 Emulate ''create'' of a file. Associates createfile's fd attribute, if supplied, with the created file's operating system specific file descriptor so it can be referenced by other file operations. Selects a file entry (filesetentry) from the fileset whose file
 does not currently exist for the file create operation. Then performs an ''open'' operation on the file with the O_CREATE flag set to create the file. The file can be created with ''direct'' (as opposed to ''buffered'') I/O by including the ''directio'' attribute and writes can be forced to behave as defined by synchronized I/O data integrity constraints by setting the ''dsync'' attribute.
@@ -404,7 +404,7 @@ does not currently exist for the file create operation. Then performs an ''open'
 flowop createfile name=<name>,fileset=<fname> [,fd=<file-desc-number>] [,directio] [,dsync] [,index=<file-index>]
 |}
 
-===== openfile =====
+#### openfile
 
 Emulates a file ''open'' operation. Associates openfile's fd attribute, if supplied, with the opened file's operating system specific file descriptor so it can be referenced by other file operations. However, ''openfile'' will fail if the supplied fd attribute is already associated with an open file. Selects a file entry (filesetentry) from the fileset whose file exists for the file open operation. Then performs a file ''open'' operation on the filesetentry's associated file. The file can be created with ''direct'' (as opposed to ''buffered'') I/O by including the ''directio'' attribute and writes can be forced to behave as defined by synchronized I/O data integrity constraints by setting the ''dsync'' attribute.
 
@@ -413,7 +413,7 @@ Emulates a file ''open'' operation. Associates openfile's fd attribute, if suppl
 flowop openfile name=<name>,fileset=<fname> [,fd=<file-desc-number>] [,directio] [,dsync] [,index=<file-index>]
 |}
 
-===== closefile =====
+#### closefile
 
 Emulate close of a file. The file referenced by the ''fd'' attribute (if it is supplied) or by the default ''fd=0'', must be open. Simply does a ''close'' operation on the referenced file.
 
@@ -422,7 +422,7 @@ Emulate close of a file. The file referenced by the ''fd'' attribute (if it is s
 flowop closefile name=<name> [,fd=<file-desc-number>]
 |}
 
-===== fsync =====
+#### fsync
 
 Emulates fsync of a file. The file referenced by the ''fd'' attribute (if it is supplied) or by the default ''fd=0'', must be open. Doing an fsync on an ordinary file (fileobj) works with "fd=0" (or "fd" not set).   Simply does an ''fsync'' operation on the referenced file.
 
@@ -431,7 +431,7 @@ Emulates fsync of a file. The file referenced by the ''fd'' attribute (if it is 
 flowop fsync name=<name> [,fd=<file-desc-number>]
 |}
 
-===== fsyncset =====
+#### fsyncset
 
 Emulate fsync of an entire fileset. Does an ''fsync'' operation on every open file of the fileset.
 
@@ -440,7 +440,7 @@ Emulate fsync of an entire fileset. Does an ''fsync'' operation on every open fi
 flowop fsyncset name=<name>,fileset=<fname>
 |}
 
-===== statfile =====
+#### statfile
 
 Emulate stat of a file. Picks an arbitrary fileset entry with an existing file from the fileset specified by the ''fileset'' attribute, then performs a stat() operation on it.
 
@@ -449,7 +449,7 @@ Emulate stat of a file. Picks an arbitrary fileset entry with an existing file f
 flowop statfile name=<name>,fileset=<fname> [,fd=file-desc-number] [,index=<file-index>]
 |}
 
-===== deletefile =====
+#### deletefile
 
 Emulates delete of a file. Picks either an arbitrary, index specified, or file-descriptor-number specified, filesetentry whose file exists from the fileset specified by the ''fileset'' attribute, and deletes it.
 
@@ -458,11 +458,11 @@ Emulates delete of a file. Picks either an arbitrary, index specified, or file-d
 flowop deletefile name=<name>,fileset=<fname> [,fd=<file-desc-number>] [,index=<file-index>]
 |}
 
-==== Directory Flowops ====
+### Directory Flowops
 
 Making, Listing and removing directories. The fileset must have been defined to include empty directory entries in addition to or instead of files. Specific directories can be accessed by passing a directory index number to the flowop, which can be obtained from a random variable to provide random directory accesses. Otherwise directories will be accessed round robin style.
 
-===== MakeDir =====
+#### MakeDir
 
 Emulates ''mkdir'' command. Picks either an arbitrary or index specified filesetentry for a directory which not exist in storage from the fileset specified by the ''fileset'' attribute, and makes it.
 
@@ -471,7 +471,7 @@ Emulates ''mkdir'' command. Picks either an arbitrary or index specified fileset
 flowop makedir name=<name>,fileset=<fname> [,fd=<directory-desc-number>] [,index=<directory-index>]
 |}
 
-===== ListDir =====
+#### ListDir
 
 Emulates ''ls'' of a directory. Picks either an arbitrary or index specified filesetentry for a directory which exists in storage from the fileset specified by the ''fileset'' attribute, and lists it.
 
@@ -480,7 +480,7 @@ Emulates ''ls'' of a directory. Picks either an arbitrary or index specified fil
 flowop listdir name=<name>,fileset=<fname> [,fd=<directory-desc-number>] [,index=<directory-index>]
 |}
 
-===== RemoveDir =====
+#### RemoveDir
 
 Emulates an ''rm'' of a directory. Picks either an arbitrary or index specified filesetentry for a directory which exists in storage from the fileset specified by the ''fileset'' attribute, and removes it.
 
@@ -489,11 +489,11 @@ Emulates an ''rm'' of a directory. Picks either an arbitrary or index specified 
 flowop removedir name=<name>,fileset=<fname> [,fd=<directory-desc-number>] [,index=<directory-index>]
 |}
 
-==== Flowop Asynchronous I/O Operations ====
+### Flowop Asynchronous I/O Operations
 
 Filebench supports asynchronous writes and implements a mechanism to wait for their completion. An Asynchronous I/O (aio) element is used to associate the asynchronous write request with its subsequent completion. An ''aiowrite'' flowop will add an aio to the thread's aio list, An ''aiowait'' flowop will wait for half the current list to complete (minimum of 1), removing completed ones from the list.
 
-===== aiowrite =====
+#### aiowrite
 
 Emulate posix aiowrite(). The size of the write is specified by the ''iosize'' attribute. If a fileset is specified, it writes to a file from the fileset referenced by the fd attribute, if it is supplied, to the default ''fd=0'' file, or to the next file of the sequence if the ''opennext'' attribute is set. If a ''filename'' attribute is supplied instead, it will write to the named file. If the file is not already open, this flowop will open it, using the ''directio'' and ''dsync'' attributes as described for the ''openfile'' flowop. The flowop's ''workingset'' attribute  will be used to set the maximum file size if it is non-zero, otherwise the filesetentry's fse_size will be used. The flowop issues the asynchronous write from a random offset in the threadflow's thread memory, with a size set by the ''iosize'' attribute and at a random disk offset within the working set size.  This operation is currently only valid for random I/O, and returns an error if the flowop is set for sequential I/O. 
 
@@ -502,7 +502,7 @@ Emulate posix aiowrite(). The size of the write is specified by the ''iosize'' a
 flowop aiowrite name=<name>,  filename|fileset=<fname>, iosize=<size>, random  [,directio] [,dsync] [,iters=<count>]  [,opennext] [,workingset=<size>] [,fd=<file desc num>]
 |}
 
-===== aiowait =====
+#### aiowait
 
 Emulate posix aiowait(). Waits for the completion of half the outstanding asynchronous I/Os, or a single I/O, which ever is larger. The routine will return after a sufficient number of asynchronous writes issued by any thread in the procflow have completed, or a 1 second time-out elapses. All completed I/O operations are deleted from the thread's list of asynchronous I/Os in progress.
 
@@ -511,9 +511,9 @@ Emulate posix aiowait(). Waits for the completion of half the outstanding asynch
 flowop aiowait name=<name>,target=<aiowrite-flowop>
 |}
 
-==== Flowop Synchronization Operations ====
+### Flowop Synchronization Operations
 
-===== block =====
+#### block
 
 Blocks the threadflow until woken up by the ''wakeup'' flowop.
 
@@ -522,7 +522,7 @@ Blocks the threadflow until woken up by the ''wakeup'' flowop.
 flowop block name=<name>
 |}
 
-===== wakeup =====
+#### wakeup
 
 Wakes up one or more blocked target flowops. The set of targets consists of all flowops whose name matches this flowop's ''target'' attribute.
 
@@ -531,7 +531,7 @@ Wakes up one or more blocked target flowops. The set of targets consists of all 
 flowop wakeup name=<name>,target=<block-flowop>
 |}
 
-===== semblock =====
+#### semblock
 
 Attempts to pass a semaphore and blocks if necessary. Can be compiled to use either System V or posix semaphores, but the System V semaphore version is produced by the currently set source code defines.
 
@@ -540,7 +540,7 @@ Attempts to pass a semaphore and blocks if necessary. Can be compiled to use eit
 flowop semblock name=<name>, value=<decrement-to-receive>, highwater=<inbound-queue-max>
 |}
 
-===== sempost =====
+#### sempost
 
 Post to a set of ''semblock'' flowops identified by the ''target'' attribute. Either System V or posix semaphores are used, as described for semblock.
 
@@ -549,9 +549,9 @@ Post to a set of ''semblock'' flowops identified by the ''target'' attribute. Ei
 flowop sempost name=<name>, target=<semblock-flowop>, value=<increment-to-post>
 |}
 
-==== Flowop Misc Operation ====
+### Flowop Misc Operation
 
-===== hog =====
+#### hog
 
 Consumes CPU cycles and memory bandwidth by looping for ''value'' iterations, while setting the first byte of the thread's memory region to 1 on each iteration.
 
@@ -560,7 +560,7 @@ Consumes CPU cycles and memory bandwidth by looping for ''value'' iterations, wh
 flowop hog name=<name>,value=<number-of-mem-ops>
 |}
 
-===== delay =====
+#### delay
 
 Delays for ''value'' number of seconds using the user sleep routine.
 
@@ -569,7 +569,7 @@ Delays for ''value'' number of seconds using the user sleep routine.
 flowop delay name=<name>,value=<number-of-seconds>
 |}
 
-===== eventlimit =====
+#### eventlimit
 
 Completes one invocation per posted event. If events are available, it removes one and continues to the next flowop, otherwise it blocks until one or more new events are posted.
 
@@ -578,7 +578,7 @@ Completes one invocation per posted event. If events are available, it removes o
 flowop eventlimit name=<name>
 |}
 
-===== bwlimit =====
+#### bwlimit
 
 Blocks the calling thread if the number of bytes of I/O issued exceeds one megabyte times the number of posted events, thus limiting the average I/O byte rate to one megabyte times the event rate.  To set the event rate see [http://www.solarisinternals.com/wiki/index.php/FileBench_Workload_Language#rate rate]. If a target flowop is specified than the i/o bandwidth produced by that particular flowop (separately for each thread) sets the limit.
 
@@ -587,7 +587,7 @@ Blocks the calling thread if the number of bytes of I/O issued exceeds one megab
 flowop bwlimit name=<name>,[target=<io-producing-flowop]
 |}
 
-===== iopslimit =====
+#### iopslimit
 
 Blocks the calling thread if the number of issued I/O operations exceeds the number of posted events, thus limiting the average I/O operation rate to one I/O per event. If a target flowop is specified than the i/o operations produced by that particular flowop (separately for each thread) sets the limit.
 
@@ -596,7 +596,7 @@ Blocks the calling thread if the number of issued I/O operations exceeds the num
 flowop iopslimit name=<name>,[target=<io-producing-flowop]
 |}
 
-===== opslimit =====
+#### opslimit
 
 Blocks the calling thread if the number of issued filebench operations exceeds the number of posted events, thus limiting the average filebench operation rate to one per event. If a target flowop is specified than the operations (generally number of times called) produced by that particular flowop (separately for each thread) sets the limit.
 
@@ -605,7 +605,7 @@ Blocks the calling thread if the number of issued filebench operations exceeds t
 flowop opslimit name=<name>,[target=<any-flowop]
 |}
 
-===== finishoncount =====
+#### finishoncount
 
 Stops the filebench run when the number of I/O operations specified by ''value'' have been performed. If a target flowop is specified than the operations count produced by that particular flowop (separately for each thread) determines when to stop.
 
@@ -614,7 +614,7 @@ Stops the filebench run when the number of I/O operations specified by ''value''
 flowop finishoncount name=<name>,value=<ops/s>,[target=<any-flowop]
 |}
 
-===== finishonbytes =====
+#### finishonbytes
 
 Stops the filebench run when the number of bytes of I/O specified by ''value'' have been read and/or written. If a target flowop is specified than the i/o bandwidth produced by that particular flowop (separately for each thread) determines when to stop.
 
