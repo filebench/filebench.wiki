@@ -134,14 +134,9 @@ Attributes:
 ; leafdirs
 : Optional. XXX. Default value is XXX.
 
+> define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
 
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
-|}
-
-===== file =====
+#### file
 
 Defines a single file. Mandatory attributes of the file are ''name'', ''path'' (directory where the file will reside), and ''size''. Optional attributes are ''prealloc'' (create and fill the file with data), ''paralloc'' (allocate in parallel with other files), and ''reuse'' (reuse file if exists).
 
@@ -176,21 +171,11 @@ Attributes:
 : Optional. XXX. Default value is XXX.
 
 
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
+> define file name=<name>,path=<pathname>,size=<size> [,paralloc] [prealloc] [,reuse]
 
-define file name=<name>,path=<pathname>,size=<size> [,paralloc] [prealloc] [,reuse]
+> define file name=myfile,path=/tmp,size=100mb,prealloc
 
-|}
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Examples:'''
-
-define file name=myfile,path=/tmp,size=100mb,prealloc
-
-|}
-
-===== process =====
+#### process
 
 Process entities are used to hold attributes and other information about each operating system process. The ''define'' command is used to instantiate a given process entity, which may spawn multiple, identical copies if ''instances'' is specified as greater than 1 (the default is 1). The process(es) corresponding to the process entity may be run at a lower priority level by setting a value for the ''nice'' attribute. Each process consists of one or more threads.
 
@@ -205,22 +190,16 @@ Attributes:
 ;nice
 :Optional. Increase nice . Default is not to change the nice.
 
+> define process name=<process name> [,instances=<number of instances>] [,nice=<additional niceness>]
+> {
+> ;
+> :thread ...
+> :[thread ... ]
+> :...
+>
+> }
 
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-define process name=<process name> [,instances=<number of instances>] [,nice=<additional niceness>]
-
-{
-;
-:thread ...
-:[thread ... ]
-:...
-
-}
-|}
-
-==== create ====
+### create
 
 Creates all previously defined files and filesets. This would be automatically done by ''run'' or ''psrun'' commands but sometimes it is handy to separate file creation stage. E.g., when Filebench is used only to generate a file system tree or when one wants to execute system commands after file creation (e.g., drop caches).
 
@@ -231,7 +210,7 @@ create files
 
 |}
 
-=== Entities ===
+## Entities
 
 The workload language defines the following entities:
 * var  (a variable)
@@ -340,7 +319,7 @@ thread name=<thread name> [,instances=<number of instances>] [,memsize=<size of 
 }
 |}
 
-=== Flowops ===
+## Flowops
 
 The flowop clause determines what a thread actually does. The operations and their syntax is covered in this section.  
 The flowop actions can be divided up into Basic I/O, Asynchronous I/O, Synchronization constructs and Misc other operations.
@@ -644,7 +623,7 @@ Stops the filebench run when the number of bytes of I/O specified by ''value'' h
 flowop finishonbytes name=<name>,value=<bytes>,[target=<io-producing-flowop]
 |}
 
-=== Attributes ===
+## Attributes
 
 The behavior of processes, threads and flowops can be modified by supplying them with attributes. Some attributes are required, others are optional and have default values which will be used if they are not supplied. Some attributes are booleans, that is they are true if supplied and false if not. Other attributes take numeric or string values, sometimes with default values if a value is not supplied. The supplied values may either be a constant string or integer, as appropriate, or may be a string or integer variable which has had a value assigned to it by a ''set'' command. For example, directing a fileset to pre allocate 100% of its files can be done by any of the following:
 
