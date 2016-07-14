@@ -11,12 +11,14 @@
     * Use floating points in describing probabilities in tabular distribution
   * How do we go around dirgamma?
 * Predictable random numbers (seed=) for reproducible experiments
+  * /dev/urandom vs. random()
 * Cleanup README, README_COND_COMP, NEWS, AUTHORS and maybe other related files
 * Support floating-point constants and variables
 * Review shipped workload personalities
 * Add offset parameter
 * Review ioprio support
 * Create and start using functional and regression testing infrastructure
+  * use ramdisk
 * Revisit part-by-part Filebench execution flows (e.g., create-fileset, create-proc, stat_snap)
 * Support and test Solaris and FreeBSD
 * Fix oltp.f workload
@@ -25,6 +27,7 @@
   * leafdirs attributes for filesets does not work correctly: entry names for files collide with entry names for leafdirs. Is this problem still there?
   * fs_dirwidth, fs_digamma, fs_dirdepth_rv, etc. are confusing. Simplify.
   * How do we go around dirgamma?
+  * Import file system trees
 * Resurrect multi-client support
 * Check aio_read/write() flowops
 * Verify how reuse flag works
@@ -32,6 +35,14 @@
   * Free randdist, string, and cvar when reassigning a variable
 * Add integrity checking support
 * Hanging bug reported by Erez and students (see mailbox)
+* Decide and fix on the output information
+* Expression evaluation
+  * Remove all of the "expression evaluation"-like, except one case which keep temorarly: path=$dir/path in filesets. Later work on proper fileset evaluation.
+* Think more on grammar from functionality split. Grammer parsing should be separate and responsible for grammar validation mainly. The rest should be separate.
+* Think on workload personality versioning
+* Proper raw device support
+* Remove boolean_t
+* Move shm_threadflow_lock to the procflow structure where it belongs to
 
 ### Web
 
