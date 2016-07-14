@@ -1,4 +1,4 @@
-This page contains the complete definition of Workload Model Language (WML). If you are looking for a gentle introduction to WML follow to the [[Writing workload models]] page.
+This page contains the complete and relatively dry definition of Workload Model Language (WML). If you are looking for a gentle introduction to WML follow to the [[Writing workload models]] page.
 
 WML contains nearly XXX words. There are four main categories of interest:
 * [Commands](#commands)
