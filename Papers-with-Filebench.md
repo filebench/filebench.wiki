@@ -2,6 +2,8 @@ This page lists scientific and other publications that used Filebench to evaluat
 
 ## 2016
 
+* Tarasov, Vasily, Erez Zadok, Spencer Shepler. "Filebench: A Flexible Framework for File System Benchmarking." ;login:, no. 1  (2016): 6-12.
+
 * Santana, Ricardo, Raju Rangaswami, Vasily Tarasov, and Dean Hildebrand. "A fast and slippery slope for file systems." ACM SIGOPS Operating Systems Review 49, no. 2 (2016): 27-34.
 
 * Mandal, Sonam, Geoff Kuenning, Dongju Ok, Varun Shastry, Philip Shilane, Sun Zhen, Vasily Tarasov, and Erez Zadok. "Using hints to improve inline block-layer deduplication." In 14th USENIX Conference on File and Storage Technologies (FAST 16), pp. 315-322. 2016.
