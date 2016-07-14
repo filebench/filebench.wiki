@@ -21,13 +21,17 @@
 * Support and test Solaris and FreeBSD
 * Fix oltp.f workload
 * Why do we use -D_REENTRANT?
-* leafdirs attributes for filesets does not work correctly: entry names for files collide with entry names for leafdirs. Is this problem still there?
+* Directory tree related
+  * leafdirs attributes for filesets does not work correctly: entry names for files collide with entry names for leafdirs. Is this problem still there?
+  * fs_dirwidth, fs_digamma, fs_dirdepth_rv, etc. are confusing. Simplify.
+  * How do we go around dirgamma?
 * Resurrect multi-client support
 * Check aio_read/write() flowops
-* Verify how reuse flag is used
+* Verify how reuse flag works
 * Revisit variable handling
   * Free randdist, string, and cvar when reassigning a variable
-* 
+* Add integrity checking support
+* Hanging bug reported by Erez and students (see mailbox)
 
 ### Web
 
