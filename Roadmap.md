@@ -23,6 +23,10 @@
 * Why do we use -D_REENTRANT?
 * leafdirs attributes for filesets does not work correctly: entry names for files collide with entry names for leafdirs. Is this problem still there?
 * Resurrect multi-client support
+* Check aio_read/write() flowops
+* Verify how reuse flag is used
+* Revisit variable handling
+  * Free randdist, string, and cvar when reassigning a variable
 * 
 
 ### Web
