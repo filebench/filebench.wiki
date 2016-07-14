@@ -1,12 +1,16 @@
-== Filebench Language Reference ==
+This page contains the complete definition of Workload Model Language (WML). If you are looking for a gentle introduction to WML follow to the [[Writing workload models]] page.
 
-In this section, the Workload Model Language (WML), which runs to nearly 70 words, is detailed. There are four main categories of interest: Commands, Entities, Flowops and Attributes.
+WML contains nearly XXX words. There are four main categories of interest:
+* Commands
+* Entities
+* Flowops
+* Attributes.
 
 Global parameters are set, Entities and Flowops created and benchmark runs are controlled using ''Commands''. ''Entities'' are specific resources such as files and threads of control. The actions taken by the workload defined by the f program are implemented by ''Flowops''. Finally, many Commands, Entities and Flowops can be passed parameters through the use of ''Attributes''.
 
-=== General Commands ===
+## Commands
 
-==== eventgen ====
+### eventgen
 
 The ''eventgen'' command sets the rate (per second) at which internal Filebench events are generated. Events are then used by ''eventlimit'', ''iopslimit'', ''opslimit'', and ''bwlimit'' flowops. If there are no events available then a flowop blocks until new events are posted. There is one general pool of events used by all flowops in all threads.
 
