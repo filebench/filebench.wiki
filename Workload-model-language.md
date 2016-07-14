@@ -1,6 +1,6 @@
 == Workload Model Language ==
 
-For a tutorial on WML read [[Writing Workload Models]].
+For a tutorial on WML read [[Writing workload models]].
 
 FileBench uses a synthetic application model description which can be used to derive analytic models and reconstruct the footprint of the application; allowing predictions and characterization but with greatly reduced time and cost.
 
