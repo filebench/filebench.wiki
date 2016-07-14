@@ -210,6 +210,61 @@ create files
 
 |}
 
+### Debug Commands
+
+This section lists commands that are mainly used for debugging.
+
+#### list
+
+Depending on the argument, the ''list'' command either prints information about all defined files or flowops. 
+
+{| align="center" width="90%" cellspacing="0" border="1"
+|align="left" |'''Syntax:'''
+
+list fileset
+
+list flowop
+
+|}
+
+#### debug
+
+Sets the verbosity of debugging level. Allowed values are from 0 to 10. The higher the value the more debugging information is printed. By default this is set to 2 at the startup.
+
+{| align="center" width="90%" cellspacing="0" border="1"
+|align="left" |'''Example:'''
+debug 4
+|}
+
+#### quit
+
+Ends the Filebench execution. Can be used to terminate WML parsing in the middle of a WML script.
+
+{| align="center" width="90%" cellspacing="0" border="1"
+|align="left" |'''Example:'''
+quit
+|}
+
+#### sleep
+
+Causes Filebench to sleep for the number of seconds supplied by the argument. Notice, this is not a flowop executed by workers but a command that Filebench's master process executes.
+
+{| align="center" width="90%" cellspacing="0" border="1"
+|align="left" |'''Example:'''
+sleep 10
+
+sleep $varname
+|}
+
+#### version
+
+Prints Filebench version.
+
+{| align="center" width="90%" cellspacing="0" border="1"
+|align="left" |'''Example:'''
+version
+|}
+
 ## Entities
 
 The workload language defines the following entities:
@@ -638,7 +693,7 @@ define fileset name=foo, prealloc=$preallocpercent
 
 In this section, ''<intval>'' will be used to designate either an integer or an integer variable, wile ''<strval>'' will be used to designate either a string or a string variable.
 
-==== cached ====
+### cached
 
 When specified, this attribute prevents the filesystem caches from being flushed after file or fileset creation or reuse. If not specified, filebench will attempt to flush filesystem caches so as to prevent a workload's I/Os from running completely out of filesystem cache.
 
@@ -649,7 +704,7 @@ Note: for ZFS we will still do the 'zpool export/import' (via the 'fs_flush' scr
 define file | fileset ... ,cached ...
 |}
 
-==== dirwidth ====
+### dirwidth
 
 The ''dirwidth'' attribute of a fileset specifies the average number of entries in each directory created as part of the fileset. Filebench also uses this in combination with the total number of files in the fileset to calculate the required mean depth of the fileset's directory tree. The default is a dirwidth of 0, which specifies a single level directory containing all the files of the fileset.
 
@@ -658,7 +713,7 @@ The ''dirwidth'' attribute of a fileset specifies the average number of entries 
 define fileset ... ,dirwidth=<intval>
 |}
 
-==== dirgamma ====
+### dirgamma
 
 The ''dirgamma'' attribute of a fileset specifies the alpha parameter of the gamma distribution which will be used to decide whether a given subdirectory contains files or additional subdirectories. If the dirgamma attribute is not specified, it defaults to 1500. The value can range from 100 to 10000, and the corresponds to a gamma of 0.1 to 10.
 
@@ -667,11 +722,11 @@ The ''dirgamma'' attribute of a fileset specifies the alpha parameter of the gam
 define fileset ... ,dirgamma=<intval>
 |}
 
-==== namelength ====
+### namelength
 
 The ''namelength'' attribute is not presently supported.
 
-==== filesize ====
+### filesize
 
 The ''filesize'' attribute of a file or fileset specifies the size of file(s) that will be created. If a fileset and filegamma has been specified as other than 0, the filesize attribute will actually specify the mean file size, with the actual size of each file based on the gamma distribution with alpha based on the filegamma attribute.
 
@@ -680,7 +735,7 @@ The ''filesize'' attribute of a file or fileset specifies the size of file(s) th
 define file | fileset ... ,filesize=<intval>
 |}
 
-==== filesizegamma ====
+### filesizegamma
 
 The ''filesize'' attribute of a fileset specifies the alpha parameter for the gamma distribution used to select the sizes of each file created as part of a fileset, where the mean file size is specified by the ''filesize'' attribute. If the filesizegamma attribute is set to zero, all files will be created with ''filesize'' number of bytes. This attribute also specifies the mean width of each created subdirectory, with the actual width selected from a gamma distribution with alpha of dirgamma. If the filesizegamma attribute is not specified, it defaults to 1500. The value can range from 100 to 10000, and the corresponds to a gamma of 0.1 to 10.
 
@@ -689,7 +744,7 @@ The ''filesize'' attribute of a fileset specifies the alpha parameter for the ga
 define fileset ... ,filesizegamma=<intval>
 |}
 
-==== directio ====
+### directio
 
 Specifies opening the file in direct, rather than buffered, I/O mode. Essentially bypasses filesystem caches, so each I/O request results in an actual I/O to the attached device. Needs to be specified with the flowop that opens the file, which is often openfile, but can be one of the other I/O flowops.
 
@@ -698,7 +753,7 @@ Specifies opening the file in direct, rather than buffered, I/O mode. Essentiall
 flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,directio
 |}
 
-==== dsync ====
+### dsync
 
 Specifies the use of synchronous writes, which do not complete until the attached device has written the data to non volatile storage. Not only does this disable filesystem write back caching, it also is supposed to prevent device (such as an attached disk drive) from doing write back caching. This attribute needs to be specified with all flowops that might open the file, as the file must be opened as a synchronous file for this attribute to be effective. While openfile is often used for that purpose, any of the other flowops will open a file if it is not already open, so they may need the attribute defined as well.
 
@@ -707,7 +762,7 @@ Specifies the use of synchronous writes, which do not complete until the attache
 flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,dsync
 |}
 
-==== fd ====
+### fd
 
 The fd parameter to the flowop clause is used to explicitly set the file descriptor on which the file is opened. This is useful where the script is used to emulate an application that has a number of files open on different descriptors or does involved opens/closes using a limited or extended range of descriptors. In the example, an arbitrary file from the file bigfileset is opened by the first flowop, and assigned file descriptor 1. The read flowop which follows also references file descriptor 1, so it will read whichever file was opened by the first flowop. Finally, the closefile flowop will close the file referenced by file descriptor 1.
 
@@ -728,7 +783,7 @@ thread name=filereaderthread,memsize=10m,instances=$nthreads
 flowop read | aiowrite | openfile | write | writewholefile | appendfile | appendfilerand ... ,fd=<integer>
 |}
 
-==== srcfd ====
+### srcfd
 
 The ''srcfd'' attribute specifies the file descriptor to use as a source of ''filesize'' information when invoking the writewholefile flowop. In the example below the code is emulating a copy file operation, where the file is read in then written out to a new file, which, of course, would end up with the same size as the original.
 
@@ -752,7 +807,7 @@ thread name=filereaderthread,memsize=10m,instances=$nthreads
 flowop writewholefile ... ,srcfd=<integer>
 |}
 
-==== opennext ====
+### opennext
 
 The ''opennext'' attribute is used with I/O flowops to indicate that the flowop should open a different file with each invocation. This attribute only applies to filesets and is meaningless when used with a simple file.
 
@@ -761,7 +816,7 @@ The ''opennext'' attribute is used with I/O flowops to indicate that the flowop 
 flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,opennext
 |}
 
-==== filename ====
+### filename
 
 The ''filename'' attribute specifies the name of a file. It is used with I/O flowops to specify which particular file to access.
 
@@ -770,7 +825,7 @@ The ''filename'' attribute specifies the name of a file. It is used with I/O flo
 flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,filename=<strval>
 |}
 
-==== filesetname ====
+### filesetname
 
 The ''filesetname'' attribute specifies the name of a fileset. It is used with I/O flowops to specify which particular fileset to access.
 
@@ -779,7 +834,7 @@ The ''filesetname'' attribute specifies the name of a fileset. It is used with I
 flowop read | aiowrite | openfile | write | writewholefile | appendfile | appendfilerand ... ,filesetname=<strval>
 |}
 
-==== instances ====
+### instances
 
 When process and threads are specified using the ''define'' command, the ''instances'' attribute may be used so request multiple copies of the defined process or threads. If used with the process definition, the requested number of operating system processes will be created, each with its own copy of the threads and flowops included in the definition. Similarly, if used with a thread definition, the requested number of threads will be created for each operating system process, each with its own copy of the specified flowops. If the ''instance'' flowop is not included, then a single instance of the process or thread is created.
 
@@ -790,7 +845,7 @@ define process name=<procname> ... ,instances=<intval>
 threads name=<threadname> ... ,instances=<intval>
 |}
 
-==== iosize ====
+### iosize
 
 The ''iosize'' attribute is used with I/O commands to specify the size of the I/O operations (i.e. disk reads) that they will perform. It defaults to zero if omitted.
 
@@ -799,7 +854,7 @@ The ''iosize'' attribute is used with I/O commands to specify the size of the I/
 flowop read|aiowrite|openfile|write|appendfile|appendfilerand ... ,iosize=<intval>
 |}
 
-==== iters ====
+### iters
 
 Individual flowops may be executed multiple times each time they are invoked by setting the ''iters'' attribute to the desired number of executions. If not specified, the flowop will only be executed once each time it is invoked.
 
@@ -808,7 +863,7 @@ Individual flowops may be executed multiple times each time they are invoked by 
 flowop ... ,iters=<intval>
 |}
 
-==== memsize ====
+### memsize
 
 This parameter in the thread clause sets the size of the private memory segment of the thread.
 
@@ -830,7 +885,7 @@ define process name=filewriter,instances=1
 thread ... ,memsize=<intval>
 |}
 
-==== name ====
+### name
 
 Files, filesets, processes, threads and flowops all require names, which are set with the ''name'' attribute. Names must be globally unique within an entity type. Thus if you have two processes, each of which has a read type flowop, you must make sure that both read flowops have unique names, such as name=read1 name=read2.
 
@@ -839,7 +894,7 @@ Files, filesets, processes, threads and flowops all require names, which are set
 define file|define fileset|define process|thread|flowop name=<strval> ...
 |}
 
-==== nice ====
+### nice
 
 The ''nice'' attribute allows you to lower the priority of the process (or set of processes if multiple instances are requested) below that of what it otherwise would be. Note that all processes are automatically set to a lower priority than the master process controlling the run. But if you want a particular process to be at a lower priority than the others, specify ''nice'' with some integer value to accomplish this.
 
@@ -848,7 +903,7 @@ The ''nice'' attribute allows you to lower the priority of the process (or set o
 process ... ,nice=<intval>
 |}
 
-==== entries ====
+### entries
 
 Filesets are typically used to create a group of files, and the ''entries'' attribute is used to set the number of such files. If the ''entries'' attribute is not specified, only one file will be created.
 
@@ -857,7 +912,7 @@ Filesets are typically used to create a group of files, and the ''entries'' attr
 define fileset ... ,entries=<intval>
 |}
 
-==== prealloc ====
+### prealloc
 
 The files defined by the file or fileset entities can either exist as potential files or actual ones. As a potential one, information about them is kept by the file or fileset entity, but the do not occupy disk space or exist in a directory. If they do not exist they can be created later with the ''creatfile'' flowop. When used with a file, the ''prealloc'' attribute specifies that the file should actually exist. When used with a fileset, it specifies the percentage of files that should actually exist, with a default value of 100%.
 
@@ -866,7 +921,7 @@ The files defined by the file or fileset entities can either exist as potential 
 define file | fileset ... ,prealloc[=<intval>]
 |}
 
-==== paralloc ====
+### paralloc
 
 Use of this attribute can speed up the pre allocation of files, by creating and writing them in parallel. However, it only works with files at present, not filesets.
 
@@ -875,7 +930,7 @@ Use of this attribute can speed up the pre allocation of files, by creating and 
 define file ... ,paralloc
 |}
 
-==== reuse ====
+### reuse
 
 The ''reuse'' attribute allows the reuse of existing files or filesets which have the same name as the specified file or fileset. If the file is too large it will be truncated, and if it is too small it will be rewritten. A fileset with a matching name will also be reused, with individual files adjusted to match their new specified sizes.
 
@@ -884,7 +939,7 @@ The ''reuse'' attribute allows the reuse of existing files or filesets which hav
 define file | fileset ... ,reuse
 |}
 
-==== path ====
+### path
 
 The path directive is used in the fileset clause to set the prefix path for the dataset. It is often set at the head of the script or passed in as a parameter:
 
@@ -901,7 +956,7 @@ define fileset name=myset,path=$dir,size=16k,entries=1000,dirwidth=20
 define fileset ... ,path=<strval>
 |}
 
-==== random ====
+### random
 
 The ''random'' attribute is used with the read, write and aiowrite flowops to specify that a random location within the file be picked for access. Without this attribute, the next sequential file blocks will be read or written.
 {| align="center" width="90%" cellspacing="0" border="1"
@@ -909,7 +964,7 @@ The ''random'' attribute is used with the read, write and aiowrite flowops to sp
 flowop read | aiowrite | write ... ,random
 |}
 
-==== rate ====
+### rate
 
 The ''rate'' attribute is used to set the event generation rate for the event generator as part of the ''eventgen'' command.
 
@@ -918,7 +973,7 @@ The ''rate'' attribute is used to set the event generation rate for the event ge
 eventgen rate=<intval>
 |}
 
-==== size ====
+### size
 
 The ''size'' attribute is used with the define file and define fileset commands. For define file it sets the size of the file. For define fileset, it sets the mean size of the files, with the actual size set by the gamma random distribution specified for the fileset.
 
@@ -927,7 +982,7 @@ The ''size'' attribute is used with the define file and define fileset commands.
 define file | fileset ... ,size=<intval>
 |}
 
-==== target ====
+### target
 
 Certain flowops depend on actions in other flowops, in which case they need a ''target'' attribute to tell them the name of the flowop on which they are depending. A prime example is the semaphore flowops, as illustrated in the following example from the oltp.f workload:
 
@@ -954,7 +1009,7 @@ Here the sempost flowop has a target of lg-block, the name of the associated sem
 flowop ... ,target=<strval>
 |}
 
-==== useism ====
+### useism
 
 The ''useism'' attribute tells the thread to use shared memory for its thread memory region.
 
@@ -963,7 +1018,7 @@ The ''useism'' attribute tells the thread to use shared memory for its thread me
 thread ... ,useism
 |}
 
-==== value ====
+### value
 
 The ''value'' attribute is used for passing miscellaneous integer values to the flowops. The exact meaning is dependent on the particular use.
 {| align="center" width="90%" cellspacing="0" border="1"
@@ -971,7 +1026,7 @@ The ''value'' attribute is used for passing miscellaneous integer values to the 
 flowop ... ,value=<intval>
 |}
 
-==== workingset ====
+### workingset
 
 The ''workingset'' attribute is used by some I/O flowops to specify a maximum byte range of the file that will actually be read from or written to. This can be less than the actual file size, or for writes may also be larger than the current size, where it serves to set the maximum size the file can grow to.
 
@@ -980,7 +1035,7 @@ The ''workingset'' attribute is used by some I/O flowops to specify a maximum by
 flowop read | aiowrite | write | appendfile | appendfilerand ... workingset=<intval>
 |}
 
-==== blocking ====
+### blocking
 
 Used with semaphore flowops.
 
@@ -989,7 +1044,7 @@ Used with semaphore flowops.
 flowop sempost|semblock ... ,blocking
 |}
 
-==== highwater ====
+### highwater
 
 Used with the ''semblock'' semaphore flowop.
 
@@ -998,59 +1053,3 @@ Used with the ''semblock'' semaphore flowop.
 flowop semblock ... ,highwater=<intval>
 |}
 
-== Debug Commands ==
-
-This section lists commands that are mainly used for debugging.
-
-=== list ===
-
-Depending on the argument, the ''list'' command either prints information about all defined files or flowops. 
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Syntax:'''
-
-list fileset
-
-list flowop
-
-|}
-
-=== debug ===
-
-Sets the verbosity of debugging level. Allowed values are from 0 to 10. The higher the value the more debugging information is printed. By default this is set to 2 at the startup.
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Example:'''
-debug 4
-|}
-
-
-=== quit ===
-
-Ends the Filebench execution. Can be used to terminate WML parsing in the middle of a WML script.
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Example:'''
-quit
-|}
-
-=== sleep ===
-
-Causes Filebench to sleep for the number of seconds supplied by the argument. Notice, this is not a flowop executed by workers but a command that Filebench's master process executes.
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Example:'''
-sleep 10
-
-sleep $varname
-|}
-
-
-=== version ===
-
-Prints Filebench version.
-
-{| align="center" width="90%" cellspacing="0" border="1"
-|align="left" |'''Example:'''
-version
-|}
