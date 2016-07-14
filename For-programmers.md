@@ -1,3 +1,10 @@
+## Coding Conventions (to be discussed)
+
+* Use fb_ prefixes for all functions not to pollute namespaces
+* Not use abd_t, instead struct abd
+* Use Linux coding styles where possible
+
+
 == Introduction ==
 
 Filebench is a program for benchmarking file systems. It is extremely flexible, using a powerful workload model language to allow creation of a wide variety of benchmarks which accurately model the IO behavior of real applications, without having to actually run those applications. This document describes the structure and operation of the source code which implements the core functionality of filebench. In addition to the executable binary named ''go_filebench'', filebench also has an executable script, called ''filebench'', which uses workload profiles to set parameters in the workload models and provide even more flexibility. At present this document mainly describes go_filebench.
