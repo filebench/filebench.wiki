@@ -1,46 +1,76 @@
-This page contains the complete and relatively dry definition of Workload Model Language (WML). If you are looking for a gentle introduction to WML follow to the [[Writing workload models]] page.
+This page contains the complete and rather dry definition of the Workload Model
+Language (WML). If you are looking for a gentle introduction to WML proceed to
+the [[Writing workload models]] page.
 
-WML contains nearly XXX words. There are four main categories of interest:
+WML contains nearly XXX words which can be grouped in four main categories:
+
 * [Commands](#commands)
 * [Entities](#entities)
-* [Flowops](#flowops)
+  * [Flowops](#flowops)
 * [Attributes](#attributes)
 
-Global parameters are set, Entities and Flowops created and benchmark runs are controlled using ''Commands''. ''Entities'' are specific resources such as files and threads of control. The actions taken by the workload defined by the f program are implemented by ''Flowops''. Finally, many Commands, Entities and Flowops can be passed parameters through the use of ''Attributes''.
+Commands define entities and control the overall run.  There are four main
+entities in Filebench: 1) processes, 2) threads, 3) flowops (operations), and
+4) variables.  Every process consists of one or multiple threads; threads
+contain one or multiple flowops whicy threads execute in a loop.  Commands,
+entities and flowops can be passed parameters through the use of attributes.
 
 ## Commands
 
 ### eventgen
 
-The ''eventgen'' command sets the rate (per second) at which internal Filebench events are generated. Events are then used by ''eventlimit'', ''iopslimit'', ''opslimit'', and ''bwlimit'' flowops. If there are no events available then a flowop blocks until new events are posted. There is one general pool of events used by all flowops in all threads.
+The eventgen command controlls the properties of Filebench internal event
+generator.  The rate attribute of this command sets the rate (per second) at
+which events are generated. Events are then used by [eventlimit](#eventlimit),
+[iopslimit](#iopslimit), [opslimit](#opslimit), and [bwlimit](#bwlimit)
+flowops. If there are no events available then a flowop blocks until new events
+are posted. There is one general pool of events used by all flowops in all
+threads.
 
+**Syntax:**
+
+> eventgen [rate = <events_per_second>]
+
+**Example:**
 
 > eventgen rate = 100
 
-
 ### echo
 
-The ''echo'' command prints text to the standard output. The text should be enclosed in quotes and can contain variables. It is usually used to print workload description.
+The echo command prints the text to the standard output. The text should be
+enclosed in quotes and can contain variables.
+
+**Syntax:**
+
+> echo [any message]
+
+**Example:**
 
 > echo "Number of files in workload is $files"
 
-### enable
-
-#### lathist
+### enable lathist
 
 Enables per-flowop latency histograms. Disabled by default.
 
+**Syntax**
+
 > enable lathist
 
-#### multi
+### enable multi (under development)
 
-Enables  multinode mode. Disabled by default. One has to specify master's hostname and client's name.
+Enables multinode mode. Disabled by default. One has to specify master's hostname and client's name.
 
-enable multi master=<hostname>,client=<clientname>
+** Syntax **
+
+> enable multi master=<hostname>,client=<clientname>
 
 ### run
 
-Do a file bench run. Calls routines to create file sets, files, and processes. It resets the statistics counters, then sleeps for the runtime passed as an argument to it on the command line in 1 second increments. When it is finished sleeping, it collects a snapshot of the statistics and ends the run.
+Start filebench run. The command causes Filebench to first create all defined
+filesets, files, and processes. It resets the statistics counters, then sleeps
+for the runtime passed as an argument to it on the command line in 1 second
+increments. When it is finished sleeping, it collects a snapshot of the
+statistics and ends the run.
 
 > run runtime|$integervarname
 
