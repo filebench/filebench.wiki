@@ -15,7 +15,24 @@ WML contains nearly XXX words which can be grouped in four main categories:
 threads which execute one or multiple flowops in a loop.  Commands, entities,
 and flowops can be passed parameters using *attributes*.
 
+## Short alpabetical index of all words in WML
+
+### Commands
+
+[echo](#echo)
+[enable](#enable)
+[eventgen](#eventgen)
+[define](#define)
+[run](#run)
+[set mode](#set_mode)
+[system](#system)
+
+####
+
+
 ## Commands
+
+
 
 ### eventgen
 
@@ -69,17 +86,36 @@ and client's hostname.  Multinode feateure is under development.
 
 ### run
 
-Start filebench run. The command causes Filebench to first create all defined
-filesets, files, and processes. It resets the statistics counters, then sleeps
-for the runtime passed as an argument to it on the command line in 1 second
-increments. When it is finished sleeping, it collects a snapshot of the
-statistics and ends the run.
+Starts Filebench run.  The command causes Filebench to create all defined
+filesets and fork defined processes and threads. Threads are then started to
+execute corresponding flowops. When the run completes (either because the time
+is over or for other reasons), Filbench prints the statistics of the run, e.g.,
+ops/sec.
 
-> run runtime|$integervarname
+This command is the last that Filebench reads from the workload file.  The
+reminder of the file is ignored. 
+
+Takes runtime as an arument. If runtime is not specified, default runtime
+of 60 seconds is used.
+
+**Syntax**
+
+> run [<runtime>]
+
+**Example**
+
+> run 300
 
 ### set
 
-Set searches for the varname supplied as the first argument and if not found creates a new var of that name. It then supplies the integer, string, or $varname value on the rest of the line to it.
+XXX: The text below about setting
+variable values is outdated. In future, we will use
+custom variables insted. Furthermore, it is still
+to decide if we 
+
+Set searches for the varname supplied as the first argument and if not found
+creates a new var of that name. It then supplies the integer, string, or
+$varname value on the rest of the line to it.
 
 > set $<varname> = [ true | false | <integer> | <double> | "<string>" | $<othervarname>
 
@@ -91,27 +127,41 @@ Set searches for the varname supplied as the first argument and if not found cre
 
 > set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}
 
+> set $<custom varname> = cvar(type="cvar-type",paramters=mean)
+
 ### set mode
 
-The ''set mode'' command is used to put Filebench into various special modes of operation. It is followed by a subcommand, of which ''quit'' is the only one presently defined. The default is ''quit timeout'', which ends the run when the runtime specified in a ''run'' command has expired or when an explicit ''shutdown'' command is encountered. If the workload is expected to end when it runs out of resources, such as files to delete, then use either ''quit alldone'' to quit once all the threads have quit because of resource exhaustion, or ''quit firstdone'', to quit as soon as the first thread detects resource exhaustion.
+The `set mode` command is used to put Filebench into various special modes of
+operation. It is followed by a subcommand, of which `quit` is the only one
+presently defined. The default is `quit timeout`, which ends the run when the
+runtime specified in a `run` command has expired or when a positively
+evaluated `finishon*` flowop is encountered.
+
+If the workload is expected to end when it runs out of resources, such as files
+to delete, then use either `quit alldone` to finish the run once all the
+threads have quit because of resource exhaustion, or `quit firstdone`, to quit
+as soon as the first thread detects resource exhaustion.
+
+**Syntax**
 
 > set mode quit [ timeout | alldone | firstdone ]
 
+**Example**
 
-### shutdown
-
-Shuts down filebench if ''process'' or ''processes'' is specified as an argument. Anything else is currently an error.
- 
-> shutdown process[es]
+> set mode quit alldone
 
 ### system
 
-Executes quoted UNIX command, waits for the command to finish, and prints its output to the screen.
+Executes quoted UNIX command, waits for the command to finish, and prints its
+output to the screen.
+
+**Syntax**
 
 > system "<unixcommand>"
 
-> system "echo 3 > /proc/sys/vm/drop/caches"
+**Example**
 
+> system "echo 3 > /proc/sys/vm/drop/caches"
 > system "ls $dir"
 
 
@@ -121,7 +171,12 @@ Defines filesets, files,  processes, and flowops.
 
 #### fileset
 
-Information about a group of related files (e.g., all html files accessed by a Web-server) is contained in a ''fileset'' entity. Fileset entities are specified using the ''define fileset'' command. The ''define fileset'' command must provide a ''name'' for the fileset and the ''path'' to the directory where the files will reside. In addition, a number of optional attrobites are allowed.
+Information about a group of related files (e.g., all html files accessed by a
+Web-server) is contained in a ''fileset'' entity. Fileset entities are
+specified using the ''define fileset'' command. The ''define fileset'' command
+must provide a ''name'' for the fileset and the ''path'' to the directory where
+the files will reside. In addition, a number of optional attrobites are
+allowed.
 
 Attributes:
 
