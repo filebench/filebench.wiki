@@ -6,6 +6,7 @@
 
 ### Code
 
+* Support various bin sizes in latency histogram
 * Custom variables (cvars) should completely replace older, duplicate functionality (e.g. `gamma_dist.c`, `gamma_dist.h`)
   * How do we work with tabular distributions?
     * Use floating points in describing probabilities in tabular distribution
