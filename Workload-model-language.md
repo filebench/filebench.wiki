@@ -1,4 +1,4 @@
-This page contains the complete and rather dry definition of the Workload Model
+This page contains the complete and rather dry definition of Filebench Workload Model
 Language (WML). If you are looking for a gentle introduction to WML proceed to
 the [[Writing workload models]] page.
 
@@ -9,23 +9,23 @@ WML contains nearly XXX words which can be grouped in four main categories:
   * [Flowops](#flowops)
 * [Attributes](#attributes)
 
-Commands define entities and control the overall run.  There are four main
-entities in Filebench: 1) processes, 2) threads, 3) flowops (operations), and
-4) variables.  Every process consists of one or multiple threads; threads
-contain one or multiple flowops whicy threads execute in a loop.  Commands,
-entities and flowops can be passed parameters through the use of attributes.
+*Commands* define entities and control the overall run.  There are four main
+*entities* in Filebench: 1) *processes*, 2) *threads*, 3) *flowops*
+(operations), and 4) *variables*.  Every process consists of one or multiple
+threads which execute one or multiple flowops in a loop.  Commands, entities,
+and flowops can be passed parameters using *attributes*.
 
 ## Commands
 
 ### eventgen
 
-The eventgen command controlls the properties of Filebench internal event
-generator.  The rate attribute of this command sets the rate (per second) at
-which events are generated. Events are then used by [eventlimit](#eventlimit),
+The `eventgen` command controls the properties of Filebench internal event
+generator.  The `rate` attribute of this command sets the number of events
+generated per second.  Events are then used by [eventlimit](#eventlimit),
 [iopslimit](#iopslimit), [opslimit](#opslimit), and [bwlimit](#bwlimit)
-flowops. If there are no events available then a flowop blocks until new events
-are posted. There is one general pool of events used by all flowops in all
-threads.
+flowops. If there are no events available at the time of a flowop execution
+then the flowop blocks until new events are posted. There is one general pool
+of events used by all flowops in all threads.
 
 **Syntax:**
 
@@ -37,32 +37,35 @@ threads.
 
 ### echo
 
-The echo command prints the text to the standard output. The text should be
+The `echo` command prints the text to the standard output. The text should be
 enclosed in quotes and can contain variables.
 
 **Syntax:**
 
-> echo [any message]
+> echo "<message>"
 
 **Example:**
 
 > echo "Number of files in workload is $files"
 
-### enable lathist
+### enable
 
-Enables per-flowop latency histograms. Disabled by default.
+Enables additional Filebench features that are disabled by default.  Currently
+`lathist` and `multi` are the features that can be enabled. `lathist` tells
+Filebench to collect per-flowop latency histograms, while `multi` enables
+enables multinode mode. For multinode mode one has to specify master's hostname
+and client's hostname.  Multinode feateure is under development.
 
 **Syntax**
 
 > enable lathist
-
-### enable multi (under development)
-
-Enables multinode mode. Disabled by default. One has to specify master's hostname and client's name.
-
-** Syntax **
-
 > enable multi master=<hostname>,client=<clientname>
+
+**Example**
+
+> enable lathist
+> enable multi master="master.domain.org",client="slave.domain.org"
+
 
 ### run
 
