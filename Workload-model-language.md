@@ -26,7 +26,7 @@ and flowops can be passed parameters using *attributes*.
 [define](#define) |
 [run](#run) |
 [set](#set) |
-[set mode](#set_mode) |
+[set mode](#set-mode) |
 [system](#system) |
 
 ## Commands
