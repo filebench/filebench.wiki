@@ -1,4 +1,4 @@
-## This page is outdated and is under reconstruction. To get the grasp of Filebench, please, use the following article meanwhile:
+## This page is outdated and is under reconstruction. To get the grasp of Filebench, please, use the following article meanwhile: [Filebench: A Flexible Framework for File System Benchmarking](https://www.usenix.org/system/files/login/articles/login_spring16_02_tarasov.pdf) (published in ;login; magazine, Spring 2016, Vol. 41, No. 1)
 
 
 == Workload Model Language ==
