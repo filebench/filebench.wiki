@@ -19,6 +19,7 @@ and flowops can be passed parameters using *attributes*.
 
 ### Commands
 
+[define](#define)
 [echo](#echo)
 [enable](#enable)
 [eventgen](#eventgen)
