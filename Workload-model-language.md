@@ -32,26 +32,6 @@ and flowops can be passed parameters using *attributes*.
 
 ## Commands
 
-
-
-### eventgen
-
-The `eventgen` command controls the properties of Filebench internal event
-generator.  The `rate` attribute of this command sets the number of events
-generated per second.  Events are then used by [eventlimit](#eventlimit),
-[iopslimit](#iopslimit), [opslimit](#opslimit), and [bwlimit](#bwlimit)
-flowops. If there are no events available at the time of a flowop execution
-then the flowop blocks until new events are posted. There is one general pool
-of events used by all flowops in all threads.
-
-**Syntax:**
-
-> eventgen [rate = <events_per_second>]
-
-**Example:**
-
-> eventgen rate = 100
-
 ### echo
 
 The `echo` command prints the text to the standard output. The text should be
@@ -83,6 +63,23 @@ and client's hostname.  Multinode feateure is under development.
 > enable lathist
 > enable multi master="master.domain.org",client="slave.domain.org"
 
+### eventgen
+
+The `eventgen` command controls the properties of Filebench internal event
+generator.  The `rate` attribute of this command sets the number of events
+generated per second.  Events are then used by [eventlimit](#eventlimit),
+[iopslimit](#iopslimit), [opslimit](#opslimit), and [bwlimit](#bwlimit)
+flowops. If there are no events available at the time of a flowop execution
+then the flowop blocks until new events are posted. There is one general pool
+of events used by all flowops in all threads.
+
+**Syntax:**
+
+> eventgen [rate = <events_per_second>]
+
+**Example:**
+
+> eventgen rate = 100
 
 ### run
 
@@ -172,34 +169,51 @@ Defines filesets, files,  processes, and flowops.
 #### fileset
 
 Information about a group of related files (e.g., all html files accessed by a
-Web-server) is contained in a ''fileset'' entity. Fileset entities are
-specified using the ''define fileset'' command. The ''define fileset'' command
-must provide a ''name'' for the fileset and the ''path'' to the directory where
-the files will reside. In addition, a number of optional attrobites are
-allowed.
+Web-server) is contained in a `fileset` entity. Fileset entities are specified
+using the `define fileset` command. The `define fileset` command must provide a
+`name` for the fileset and the `path` to the directory where the files will
+reside. In addition, a number of optional attributes are allowed.
 
-Attributes:
+*Attributes:*
 
-; name
-: Mandatory. The name of the fileset. During the definition of processes fileset names are used in flowops to refer to specific filesets.
+`name =`
+Mandatory.
+The name of the fileset. Fileset names are later used in flowops to refer to specific filesets.
 
-; path
-: Mandatory. Path to the directory where the files are created.
+`path = `
 
-; entries
-: Optional. The number of files in the fileset. This is the maximum number of files that can be created in a fileset. Not all files are created from the very beginning, see ''prealloc'' attribute. Default value is 1,024Bytes.
+Mandatory.
 
-; filesize
-: Optional. The size of files in the fileset. Dedault is 1KiB (1,024B).
+Path to the directory where the files are created. XXX: refer to a text on directoree tree structure.
 
-; prealloc
-: Optional. What percent of files to preallocate. Default value, if ''prealloc'' is not specified, is 0. If ''prealloc'' specified without a number then the value is 100.
+`entries = `
 
-; reuse
-: Optional. whether to reuse the fileset or recreate it if it already exists. XXX
+Optional.
 
-; trusttree
-: Optional. whether to reuse the fileset or recreate it if it already exists. XXX
+The number of files in the fileset. This is the maximum number of files that
+can be created in a fileset. Not all files are created from the very beginning,
+see `prealloc` attribute below. Default value is 1,024B.
+
+`filesize = `
+
+Optional.
+
+The size of files in the fileset. Dedault is 1KiB.
+
+`prealloc =`
+`prealloc`
+
+Optional. What percent of files to preallocate. Default value, if `prealloc` is
+not specified, is 0. If `prealloc` is specified without a number then the value
+is 100.
+
+`reuse`
+
+Optional. Whether to reuse the fileset or recreate it if it already exists. XXX.
+
+` trusttree`
+
+Optional. Whether to reuse the fileset or recreate it if it already exists. XXX
 
 ; paralloc
 : Optional. XXX. Default value is XXX.
@@ -221,6 +235,12 @@ Attributes:
 
 ; leafdirs
 : Optional. XXX. Default value is XXX.
+
+**Syntax:**
+
+> define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
+
+**Examples:**
 
 > define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
 
