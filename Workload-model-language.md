@@ -17,9 +17,9 @@ and flowops can be passed parameters using *attributes*.
 
 ## Short alpabetical index of all words in WML
 
-### Commands
-
-[define](#define) |
+[define file](#define_file) |
+[define fileset](#define_fileset) |
+[define process](#define_process) |
 [echo](#echo) |
 [enable](#enable) |
 [eventgen](#eventgen) |
@@ -28,9 +28,6 @@ and flowops can be passed parameters using *attributes*.
 [set](#set) |
 [set mode](#set_mode) |
 [system](#system) |
-
-####
-
 
 ## Commands
 
@@ -164,11 +161,7 @@ output to the screen.
 > system "ls $dir"
 
 
-### define
-
-Defines filesets, files,  processes, and flowops.
-
-#### fileset
+### define fileset
 
 Information about a group of related files (e.g., all html files accessed by a
 Web-server) is contained in a `fileset` entity. Fileset entities are specified
@@ -246,7 +239,7 @@ Optional. Whether to reuse the fileset or recreate it if it already exists. XXX
 
 > define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
 
-#### file
+### define file
 
 Defines a single file. Mandatory attributes of the file are ''name'', ''path'' (directory where the file will reside), and ''size''. Optional attributes are ''prealloc'' (create and fill the file with data), ''paralloc'' (allocate in parallel with other files), and ''reuse'' (reuse file if exists).
 
@@ -285,7 +278,7 @@ Attributes:
 
 > define file name=myfile,path=/tmp,size=100mb,prealloc
 
-#### process
+### define process
 
 Process entities are used to hold attributes and other information about each operating system process. The ''define'' command is used to instantiate a given process entity, which may spawn multiple, identical copies if ''instances'' is specified as greater than 1 (the default is 1). The process(es) corresponding to the process entity may be run at a lower priority level by setting a value for the ''nice'' attribute. Each process consists of one or more threads.
 
