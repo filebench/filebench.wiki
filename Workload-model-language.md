@@ -31,6 +31,8 @@ and flowops can be passed parameters using *attributes*.
 
 ## Commands
 
+---
+
 ### echo
 
 The `echo` command prints the text to the standard output. The text should be
@@ -43,6 +45,8 @@ enclosed in quotes and can contain variables.
 **Example:**
 
 > echo "Number of files in workload is $files"
+
+---
 
 ### enable
 
@@ -62,6 +66,8 @@ and client's hostname.  Multinode feateure is under development.
 > enable lathist
 > enable multi master="master.domain.org",client="slave.domain.org"
 
+---
+
 ### eventgen
 
 The `eventgen` command controls the properties of Filebench internal event
@@ -79,6 +85,8 @@ of events used by all flowops in all threads.
 **Example:**
 
 > eventgen rate = 100
+
+---
 
 ### run
 
@@ -101,6 +109,8 @@ of 60 seconds is used.
 **Example**
 
 > run 300
+
+---
 
 ### set
 
@@ -125,6 +135,8 @@ $varname value on the rest of the line to it.
 
 > set $<custom varname> = cvar(type="cvar-type",paramters=mean)
 
+---
+
 ### set mode
 
 The `set mode` command is used to put Filebench into various special modes of
@@ -146,6 +158,8 @@ as soon as the first thread detects resource exhaustion.
 
 > set mode quit alldone
 
+---
+
 ### system
 
 Executes quoted UNIX command, waits for the command to finish, and prints its
@@ -160,6 +174,7 @@ output to the screen.
 > system "echo 3 > /proc/sys/vm/drop/caches"
 > system "ls $dir"
 
+---
 
 ### define fileset
 
@@ -169,67 +184,77 @@ using the `define fileset` command. The `define fileset` command must provide a
 `name` for the fileset and the `path` to the directory where the files will
 reside. In addition, a number of optional attributes are allowed.
 
-*Attributes:*
+**Attributes**
 
-`name =`
-Mandatory.
-The name of the fileset. Fileset names are later used in flowops to refer to specific filesets.
+* `name =`
 
-`path = `
+   Mandatory. The name of the fileset.
+   Fileset names are later used in flowops to refer to specific filesets.
 
-Mandatory.
+* `path = `
 
-Path to the directory where the files are created. XXX: refer to a text on directoree tree structure.
+   Mandatory. Path to the directory where the files are created.
+   XXX: refer to a text on directoree tree structure.
 
-`entries = `
+* `entries = `
 
-Optional.
+   Optional. The number of files in the fileset.
+   This is the maximum number of files that
+   can be created in a fileset. Not all files are created
+   from the very beginning, see `prealloc` attribute below.
+   Default value is 1,024B.
 
-The number of files in the fileset. This is the maximum number of files that
-can be created in a fileset. Not all files are created from the very beginning,
-see `prealloc` attribute below. Default value is 1,024B.
+* `filesize = `
 
-`filesize = `
+   Optional. The size of files in the fileset.
+   Default is 1KiB.
 
-Optional.
+* `prealloc =`
 
-The size of files in the fileset. Dedault is 1KiB.
+  `prealloc`
 
-`prealloc =`
-`prealloc`
+   Optional. What percent of files to preallocate.
+   Default value, if `prealloc` is not specified, is 0.
+   If `prealloc` is specified without a number
+   then the value is 100.
 
-Optional. What percent of files to preallocate. Default value, if `prealloc` is
-not specified, is 0. If `prealloc` is specified without a number then the value
-is 100.
+* `reuse`
 
-`reuse`
+   Optional. Whether to reuse the fileset or recreate
+   it if it already exists. XXX.
 
-Optional. Whether to reuse the fileset or recreate it if it already exists. XXX.
+* `trusttree`
 
-` trusttree`
+   Optional. Whether to reuse the fileset or recreate
+   it if it already exists. XXX
 
-Optional. Whether to reuse the fileset or recreate it if it already exists. XXX
+* `paralloc`
 
-; paralloc
-: Optional. XXX. Default value is XXX.
+   Optional. XXX. Default value is XXX.
 
-; readonly
-: Optional. XXX. Default value is XXX.
+* `readonly`
 
-; writeonly
-: Optional. XXX. Default value is XXX.
+   Optional. XXX. Default value is XXX.
 
-; dirwidth
-: Optional. XXX. Default value is XXX.
+* `writeonly`
 
-; dirgamma
-: Optional. XXX. Default value is XXX.
+   Optional. XXX. Default value is XXX.
 
-; didepthrv
-: Optional. XXX. Default value is XXX.
+* `dirwidth`
 
-; leafdirs
-: Optional. XXX. Default value is XXX.
+   Optional. XXX. Default value is XXX.
+
+* `dirgamma`
+
+   Optional. XXX. Default value is XXX.
+
+* `didepthrv`
+
+   Optional. XXX. Default value is XXX.
+
+* `leafdirs`
+
+  Optional. XXX. Default value is XXX.
 
 **Syntax:**
 
