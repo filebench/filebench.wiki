@@ -17,9 +17,9 @@ and flowops can be passed parameters using *attributes*.
 
 ## Short alpabetical index of all words in WML
 
-[define file](#define_file) |
-[define fileset](#define_fileset) |
-[define process](#define_process) |
+[define file](#define-file) |
+[define fileset](#define-fileset) |
+[define process](#define-process) |
 [echo](#echo) |
 [enable](#enable) |
 [eventgen](#eventgen) |
