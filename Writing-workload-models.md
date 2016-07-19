@@ -1,4 +1,5 @@
-## This page is outdated and is under restructuring.
+## This page is outdated and is under reconstruction. To get the grasp of Filebench, please, use the following article meanwhile:
+
 
 == Workload Model Language ==
 
