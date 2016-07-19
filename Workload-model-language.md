@@ -25,6 +25,7 @@ and flowops can be passed parameters using *attributes*.
 [eventgen](#eventgen)
 [define](#define)
 [run](#run)
+[set](#set)
 [set mode](#set_mode)
 [system](#system)
 
