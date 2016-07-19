@@ -19,15 +19,15 @@ and flowops can be passed parameters using *attributes*.
 
 ### Commands
 
-[define](#define)
-[echo](#echo)
-[enable](#enable)
-[eventgen](#eventgen)
-[define](#define)
-[run](#run)
-[set](#set)
-[set mode](#set_mode)
-[system](#system)
+[define](#define) |
+[echo](#echo) |
+[enable](#enable) |
+[eventgen](#eventgen) |
+[define](#define) |
+[run](#run) |
+[set](#set) |
+[set mode](#set_mode) |
+[system](#system) |
 
 ####
 
