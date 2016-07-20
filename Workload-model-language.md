@@ -182,71 +182,93 @@ Information about a group of related files (e.g., all html files accessed by a
 Web-server) is contained in a `fileset` entity. Fileset entities are specified
 using the `define fileset` command. The `define fileset` command must provide a
 `name` for the fileset and the `path` to the directory where the files will
-reside. In addition, a number of optional attributes are allowed.
+reside. In addition, several optional fileset attributes are accepted.
+
+XXX: Describe that filebench maintains internal file system tree.
+For every file (whether it exists or not) there is an entry in filebench.
+Entry will be marked exists or not, what the file size is.
+This will help to explain how reuse and trustree.
 
 **Attributes**
 
 * `name =`
 
-   Mandatory. The name of the fileset.
-   Fileset names are later used in flowops to refer to specific filesets.
+   Mandatory. The name of a fileset.
+   Fileset names are later used by flowops to refer to specific filesets.
 
 * `path = `
 
    Mandatory. Path to the directory where the files are created.
-   XXX: refer to a text on directoree tree structure.
 
 * `entries = `
 
-   Optional. The number of files in the fileset.
-   This is the maximum number of files that
-   can be created in a fileset. Not all files are created
-   from the very beginning, see `prealloc` attribute below.
+   Optional. The number of files in a fileset.
+   This is the maximum number of files that can ever be created in the fileset.
+   Not all files in the fileset are created
+   from the very beginning of the Filebench run.
+   See `prealloc` attribute to control the ratio
+   of initially created files.
    Default value is 1,024B.
 
 * `filesize = `
 
-   Optional. The size of files in the fileset.
+  `size = `
+
+   Optional. The size of every file in a fileset.
    Default is 1KiB.
 
 * `prealloc =`
 
   `prealloc`
 
-   Optional. What percent of files to preallocate.
+   Optional. Percent of the files in a fileset to preallocate before
+   the actual Filebench workload starts.
    Default value, if `prealloc` is not specified, is 0.
    If `prealloc` is specified without a number
    then the value is 100.
 
 * `reuse`
 
-   Optional. Whether to reuse the fileset or recreate
-   it if it already exists. XXX.
+   Optional. Reuse the fileset if it exists in the file system.
+   If a file corresponding to a fileset entry marked as existing
+   exists in a file sytem, then Filebench
+   will reuse the file. Depending on the `trusttree` attribute,
+   such file will or will not be adjusted to the appropriate
+   size.  Depending on the `trusttree` attribute,
+   if file does not exist in a filesystem, it will or will not be created.
+   
+   If `reuse` is not set and a fileset exists, it will
+   be completely removed before being recreated from scratch.
 
 * `trusttree`
 
-   Optional. Whether to reuse the fileset or recreate
-   it if it already exists. XXX
+   Optional. Whether to completely trust the existing fileset.
+   Implies `reuse` attribute and in addition omits file existance
+   and size checks.
 
 * `paralloc`
 
-   Optional. XXX. Default value is XXX.
+   Optional. Allocate files on a file system in parallels using 32 threads.
+   By default, single thread is used.
 
 * `readonly`
 
-   Optional. XXX. Default value is XXX.
+   Optional. Open all files with O_RDONLY. Applies to newly created files as well.
+   By default O_RDWR flag is used.
 
 * `writeonly`
 
-   Optional. XXX. Default value is XXX.
+   Optional. Open all files with O_WRONLY. Applies to newly created files as well.
+   By default O_RDWR flag is used.
 
 * `dirwidth`
 
-   Optional. XXX. Default value is XXX.
+   Optional. How many files to create per directory.
+   Default value is XXX.
 
 * `dirgamma`
 
-   Optional. XXX. Default value is XXX.
+   Optional. Gamma for gamma distribution for files in dirwidth.
 
 * `didepthrv`
 
@@ -254,7 +276,7 @@ reside. In addition, a number of optional attributes are allowed.
 
 * `leafdirs`
 
-  Optional. XXX. Default value is XXX.
+   Optional. XXX. Default value is XXX.
 
 **Syntax:**
 
