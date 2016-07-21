@@ -40,11 +40,11 @@ enclosed in quotes and can contain variables.
 
 **Syntax:**
 
-> echo "<<message>>"
+> ```echo <message>```
 
 **Example:**
 
-> echo "Number of files in workload is $files"
+> ```echo "Number of files in workload is $files"```
 
 ---
 
@@ -58,13 +58,13 @@ and client's hostname.  Multinode feature is under development.
 
 **Syntax**
 
-> enable lathist
-> enable multi master=<<hostname>>,client=<<clientname>>
+> ```enable lathist```
+> ```enable multi master=<hostname>,client=<clientname>```
 
 **Example**
 
-> enable lathist
-> enable multi master="master.domain.org",client="slave.domain.org"
+> ```enable lathist```
+> ```enable multi master="master.domain.org",client="slave.domain.org"```
 
 ---
 
@@ -80,11 +80,11 @@ of events used by all flowops in all threads.
 
 **Syntax:**
 
-> eventgen [rate = <<events_per_second>>]
+> ```eventgen [rate = <events_per_second>]```
 
 **Example:**
 
-> eventgen rate = 100
+> ```eventgen rate = 100```
 
 ---
 
@@ -104,11 +104,11 @@ of 60 seconds is used.
 
 **Syntax**
 
-> run [<<runtime>>]
+> ```run [<runtime>]```
 
 **Example**
 
-> run 300
+> ```run 300```
 
 ---
 
@@ -123,17 +123,17 @@ Set searches for the varname supplied as the first argument and if not found
 creates a new var of that name. It then supplies the integer, string, or
 $varname value on the rest of the line to it.
 
-> set $<varname> = [ true | false | <integer> | <double> | "<string>" | $<othervarname>
+> ```set $<varname> = [ true | false | <integer> | <double> | "<string>" | $<othervarname>```
 
-> set $<random varname>.type = [ uniform | gamma | tabular ]
+> ```set $<random varname>.type = [ uniform | gamma | tabular ]```
 
-> set $<random varname>.randsrc = [ urandom | rand48 ]
+> ```set $<random varname>.randsrc = [ urandom | rand48 ]```
 
-> set $<random varname>.[ gamma | mean | min | round | seed ] = <value>
+> ```set $<random varname>.[ gamma | mean | min | round | seed ] = <value>```
 
-> set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}
+> ```set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}```
 
-> set $<custom varname> = cvar(type="cvar-type",paramters=mean)
+> ```set $<custom varname> = cvar(type="cvar-type",paramters=mean)```
 
 ---
 
@@ -152,11 +152,11 @@ as soon as the first thread detects resource exhaustion.
 
 **Syntax**
 
-> set mode quit [ timeout | alldone | firstdone ]
+> ```set mode quit [ timeout | alldone | firstdone ]```
 
 **Example**
 
-> set mode quit alldone
+> ```set mode quit alldone```
 
 ---
 
@@ -167,12 +167,12 @@ output to the screen.
 
 **Syntax**
 
-> system "<<unixcommand>>"
+> ```system "<unixcommand>"```
 
 **Example**
 
-> system "echo 3 > /proc/sys/vm/drop/caches"
-> system "ls $dir"
+> ```system "echo 3 > /proc/sys/vm/drop/caches"```
+> ```system "ls $dir"```
 
 ---
 
@@ -278,13 +278,15 @@ This will help to explain how reuse and trustree.
 
    Optional. XXX. Default value is XXX.
 
-**Syntax:**
+**Syntax**
 
-> define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
+> ```define fileset name=<name>,path=<pathname>[,entries=<files>][,filesize=<filesize>][,dirwidth=<width>] [,dirgamma=<dirgamma>][dirdepthrv=<$rv>][,prealloc | prealloc = <percent>],[,writeonly][,readonly][,paralloc][,reuse][,trusttree]```
 
-**Examples:**
+**Examples**
 
-> define fileset name=<name>,path=<pathname>,entries=<number> [,dirwidth=<width>] [,dirgamma=<directory gamma value>] [,size=<mean file size>] [,sizegamma=<>] [,prealloc=<percent to preallocate>]
+> ```define fileset name="myfilesetF",path="/tmp"```
+> ```define fileset name="myfilesetF",path="/tmp",entries=10000,filesize=16384,prealloc=80```
+> ```define fileset name="myfilesetF",path="/tmp",entries=1000,filesize=16384,dirwidth=1000,prealloc```
 
 ### define file
 
