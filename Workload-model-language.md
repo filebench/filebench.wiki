@@ -285,47 +285,60 @@ This will help to explain how reuse and trustree.
 **Examples**
 
 > ```define fileset name="myfilesetF",path="/tmp"```
+
 > ```define fileset name="myfilesetF",path="/tmp",entries=10000,filesize=16384,prealloc=80```
+
 > ```define fileset name="myfilesetF",path="/tmp",entries=1000,filesize=16384,dirwidth=1000,prealloc```
 
 ### define file
 
-Defines a single file. Mandatory attributes of the file are ''name'', ''path'' (directory where the file will reside), and ''size''. Optional attributes are ''prealloc'' (create and fill the file with data), ''paralloc'' (allocate in parallel with other files), and ''reuse'' (reuse file if exists).
+** XXX: Should we remove this? I thought about it and then found that origina? *
 
+Defines a single file. Mandatory attributes of the file are `name`, `path`
+(directory where the file will reside), and `size`. Optional attributes are
+`prealloc` (create and fill the file with data), `paralloc` (allocate in
+parallel with other files), and `reuse` (reuse file if exists).
 
 Attributes:
 
-; name
-: Mandatory. The name of the fileset. During the definition of processes fileset names are used in flowops to refer to specific filesets.
+* `name`
+  Mandatory. The name of the file.
+  During the definition of processes file names are
+  used in flowops to refer to a specific files or filesets.
 
-; path
-: Mandatory. Path to the directory where the files are created.
+* `path`
+  Mandatory. Path to the directory where the file is created.
 
-; filesize
-: Optional. The size of files in the fileset. Dedault is 1KiB (1,024B).
+* `size`
+  Optional. The size of files in the fileset. Dedault is 1KiB (1,024B).
 
-; prealloc
-: Optional. What percent of files to preallocate. Default value, if ''prealloc'' is not specified, is 0. If ''prealloc'' specified without a number then the value is 100.
+* `prealloc`
+  Optional. Prealloc or not. 
 
-; reuse
-: Optional. whether to reuse the fileset or recreate it if it already exists. XXX
+* `reuse`
+  Optional. Whether to reuse the file or recreate it if it already exists.
 
-; trusttree
-: Optional. whether to reuse the fileset or recreate it if it already exists. XXX
+* `trusttree`
+  Optional. Trust that file exist.
 
-; paralloc
-: Optional. Allocate in parallel with other defined files and filesets. Default value is XXX.
+* `paralloc`
+  Optional. Allocate in parallel with other defined files and filesets.
 
-; readonly
-: Optional. XXX. Default value is XXX.
+* `readonly`
+  Optional. Open file with O_RDONLY flag.
 
-; writeonly
-: Optional. XXX. Default value is XXX.
+* `writeonly`
+  Optional. Open file with O_WRONLY flag.
 
+**Syntax**
 
-> define file name=<name>,path=<pathname>,size=<size> [,paralloc] [prealloc] [,reuse]
+> ```define file name=<name>,path=<pathname>,size=<size>[,paralloc][,prealloc][,reuse][,trusttree][,readonly][,writeonly]```
 
-> define file name=myfile,path=/tmp,size=100mb,prealloc
+**Example**
+
+> ```define file name=myfile,path=/tmp,size=100mb,prealloc```
+
+> ```define file name=myfile,path=/tmp,size=100mb,reuse,readonly```
 
 ### define process
 
