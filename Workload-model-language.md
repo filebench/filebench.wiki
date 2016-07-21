@@ -40,7 +40,7 @@ enclosed in quotes and can contain variables.
 
 **Syntax:**
 
-> echo "<message>"
+> echo "<<message>>"
 
 **Example:**
 
@@ -54,12 +54,12 @@ Enables additional Filebench features that are disabled by default.  Currently
 `lathist` and `multi` are the features that can be enabled. `lathist` tells
 Filebench to collect per-flowop latency histograms, while `multi` enables
 enables multinode mode. For multinode mode one has to specify master's hostname
-and client's hostname.  Multinode feateure is under development.
+and client's hostname.  Multinode feature is under development.
 
 **Syntax**
 
 > enable lathist
-> enable multi master=<hostname>,client=<clientname>
+> enable multi master=<<hostname>>,client=<<clientname>>
 
 **Example**
 
@@ -80,7 +80,7 @@ of events used by all flowops in all threads.
 
 **Syntax:**
 
-> eventgen [rate = <events_per_second>]
+> eventgen [rate = <<events_per_second>>]
 
 **Example:**
 
@@ -93,7 +93,7 @@ of events used by all flowops in all threads.
 Starts Filebench run.  The command causes Filebench to create all defined
 filesets and fork defined processes and threads. Threads are then started to
 execute corresponding flowops. When the run completes (either because the time
-is over or for other reasons), Filbench prints the statistics of the run, e.g.,
+is over or for other reasons), Filebench prints the statistics of the run, e.g.,
 ops/sec.
 
 This command is the last that Filebench reads from the workload file.  The
@@ -104,7 +104,7 @@ of 60 seconds is used.
 
 **Syntax**
 
-> run [<runtime>]
+> run [<<runtime>>]
 
 **Example**
 
@@ -167,7 +167,7 @@ output to the screen.
 
 **Syntax**
 
-> system "<unixcommand>"
+> system "<<unixcommand>>"
 
 **Example**
 
@@ -234,7 +234,7 @@ This will help to explain how reuse and trustree.
    exists in a file sytem, then Filebench
    will reuse the file. Depending on the `trusttree` attribute,
    such file will or will not be adjusted to the appropriate
-   size.  Depending on the `trusttree` attribute,
+   size.  Depending on the `trusttree` attribute,zd
    if file does not exist in a filesystem, it will or will not be created.
    
    If `reuse` is not set and a fileset exists, it will
