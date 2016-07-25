@@ -470,7 +470,8 @@ Basic process definition:
 
 **Syntax**
 
-> ``` define process name=<process name>[,instances=<number of instances>][,nice=<additional niceness>]
+```
+> define process name=<process name>[,instances=<number of instances>][,nice=<additional niceness>]
 
 > {
 
@@ -478,7 +479,10 @@ Basic process definition:
 
 >   }
 
-> }```
+> }
+```
+
+---
 
 ### list
 
@@ -495,6 +499,8 @@ information about all defined files or flowops.
 
 > list flowop
 
+---
+
 ### debug
 
 Sets the verbosity of debugging level. Allowed values are from 0
@@ -509,6 +515,8 @@ printed. By default this is set to 2 at the startup.
 
 > debug 4
 
+---
+
 ### quit
 
 Ends the Filebench execution. Can be used to terminate WML
@@ -516,19 +524,25 @@ parsing in the middle of a WML script.
 
 **Syntax**
 
-> quit
+> ```quit```
+
+---
 
 ### sleep
 
-Causes Filebench to sleep for the number of seconds supplied by the argument. Notice, this is not a flowop executed by workers but a command that Filebench's master process executes.
+Causes Filebench to sleep for the number of seconds supplied by
+the argument. Notice, this is not a flowop executed by workers
+but a command that Filebench's master process executes.
 
 **Syntax**
 
-> sleep <seconds to sleep>|<$varname>
+> sleep <seconds to sleep>
 
 **Example**
 
-> sleep 10
+> ```sleep 10```
+
+---
 
 ### version
 
@@ -536,7 +550,7 @@ Prints Filebench version.
 
 **Syntax**
 
-> version
+> ```version```
 
 ## Entities
 
