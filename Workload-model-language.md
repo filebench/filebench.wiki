@@ -17,19 +17,40 @@ and flowops can be passed parameters using *attributes*.
 
 ## Short alpabetical index of all words in WML
 
+[create files](#create-files) |
+[debug](#debug) |
 [define file](#define-file) |
 [define fileset](#define-fileset) |
 [define process](#define-process) |
 [echo](#echo) |
 [enable](#enable) |
 [eventgen](#eventgen) |
-[define](#define) |
+[list](#list) |
+[psrun](#psrun) |
+[quit](#quit) |
 [run](#run) |
 [set](#set) |
 [set mode](#set-mode) |
+[sleep](#) |
 [system](#system) |
+[version](#version) |
+
+---
 
 ## Commands
+
+### create files
+
+Creates all previously defined files and filesets. This would be
+automatically done by `run` or `psrun` commands but
+sometimes it is handy to separate file creation stage. E.g.,
+when Filebench is used only to generate a file system tree or
+when one wants to execute system commands after file creation
+(e.g., drop file system specific caches).
+
+**Syntax**
+
+> create files
 
 ---
 
@@ -123,6 +144,53 @@ Set searches for the varname supplied as the first argument and if not found
 creates a new var of that name. It then supplies the integer, string, or
 $varname value on the rest of the line to it.
 
+
+A workload model can make use of variables, known as ''vars''
+from within the model. Vars can be user defined, Filebench
+internally defined items, or externally defined environment
+variables. All vars are identified by a string preceded by a
+dollar sign "$". User defined vars can be created and assigned
+either integer or string values using the ''set'' command.
+Internal vars can be accessed by specifying the appropriate name
+enclosed in braces, while environment vars can be accessed by
+specifying the appropriate name enclosed in parentencies.
+
+> $user_defined_varname
+
+> ${stats | rate | date  |scriptname | hostname}
+
+> $(environment_varname)
+
+Variables can be used to set attributes for files, filesets,
+processes, threads, and flowops. Each var can hold either a
+boolean, 64 bit unsigned integer, double, or character string,
+or be empty.
+
+**Regular vars**
+
+Regular, user defined vars can be set to a value with a ''set''
+command.
+
+> set $<user_defined_varname> = [true | false | <positive integer value> | <double precision floating point value> | <character string>]
+
+**Random vars**
+
+Random variables are user defined entities that are defined with
+a random distribution which is used to pick a random value to
+return with each use. The are created with a ''define randvar''
+command, and may have individual parameters set with ''set''
+commands. The are used just like regular variables, but return a
+different value each time they are accessed. They are
+particularly useful with flowops.
+
+> define randvar name = $<user_defined_varname>, [type=[uniform | gamma | table]]
+[, seed=<value>] [, mean=<value>] [, gamma=<value>] [, min=<value>]
+[, round=<value>] [, randsrc=[urandom | rand48]
+[, randtable={{<%>,<min value>,<max value>}, ...}
+
+> set $<user_defined_varname>.<attribute name> = <value>
+
+
 > ```set $<varname> = [ true | false | <integer> | <double> | "<string>" | $<othervarname>```
 
 > ```set $<random varname>.type = [ uniform | gamma | tabular ]```
@@ -134,6 +202,11 @@ $varname value on the rest of the line to it.
 > ```set $<random varname>.randtable = {{ <%>, <min value>, <max value>}, ...}```
 
 > ```set $<custom varname> = cvar(type="cvar-type",paramters=mean)```
+
+
+**Custom vars**
+
+XXX
 
 ---
 
@@ -290,6 +363,8 @@ This will help to explain how reuse and trustree.
 
 > ```define fileset name="myfilesetF",path="/tmp",entries=1000,filesize=16384,dirwidth=1000,prealloc```
 
+---
+
 ### define file
 
 ** XXX: Should we remove this? I thought about it and then found that origina? *
@@ -340,6 +415,8 @@ parallel with other files), and `reuse` (reuse file if exists).
 
 > ```define file name=myfile,path=/tmp,size=100mb,reuse,readonly```
 
+---
+
 ### define process
 
 Process entities correspond to operating system processes. The
@@ -352,9 +429,13 @@ that define what should a thread do.
 Basic process definition:
 
 > ```define process name=<process_name> {
+
 >	thread name=<thread_name>,memsize=<thread_memory> {
->		flowop read|write|... name=<
+		...
+>		flowops
+
 >		...
+
 >	}
 > }```
 
@@ -376,103 +457,88 @@ Basic process definition:
 * `name = `
   Mandatory. Name of the process.
 
+* `memsize = `
+  Mandatory. Amount of memory this thread will allocate
+  in the beginning. The thread will zero-out this region
+  before the run and will allocate buffers for read and write
+  flowops from this region.
+
 * `instances`
   Optional. How many instances of this process to spawn.
   Default is 1.
 
 
-** Syntax
+**Syntax**
 
 > ``` define process name=<process name>[,instances=<number of instances>][,nice=<additional niceness>]
+
 > {
+
 >   thread name =<thread name>,memsize=<memory size>[,instances=<number of instances>][,nice=<additional niceness>] {
+
 >   }
+
 > }```
 
-### create
+### list
 
-Creates all previously defined files and filesets. This would be automatically done by ''run'' or ''psrun'' commands but sometimes it is handy to separate file creation stage. E.g., when Filebench is used only to generate a file system tree or when one wants to execute system commands after file creation (e.g., drop caches).
+Depending on the argument, the `list` command either prints
+information about all defined files or flowops. 
 
-> create files
+**Syntax**
 
-### Debug Commands
+> list fileset|flowop
 
-This section lists commands that are mainly used for debugging.
-
-#### list
-
-Depending on the argument, the ''list'' command either prints information about all defined files or flowops. 
+* Examples *
 
 > list fileset
 
 > list flowop
 
-#### debug
+### debug
 
-Sets the verbosity of debugging level. Allowed values are from 0 to 10. The higher the value the more debugging information is printed. By default this is set to 2 at the startup.
+Sets the verbosity of debugging level. Allowed values are from 0
+to 10. The higher the value the more debugging information is
+printed. By default this is set to 2 at the startup.
+
+**Syntax**
+
+> debug <debug_level>
+
+**Example**
 
 > debug 4
 
-#### quit
+### quit
 
-Ends the Filebench execution. Can be used to terminate WML parsing in the middle of a WML script.
+Ends the Filebench execution. Can be used to terminate WML
+parsing in the middle of a WML script.
+
+**Syntax**
 
 > quit
 
-#### sleep
+### sleep
 
 Causes Filebench to sleep for the number of seconds supplied by the argument. Notice, this is not a flowop executed by workers but a command that Filebench's master process executes.
 
+**Syntax**
+
+> sleep <seconds to sleep>|<$varname>
+
+**Example**
+
 > sleep 10
 
-> sleep $varname
-
-#### version
+### version
 
 Prints Filebench version.
+
+**Syntax**
 
 > version
 
 ## Entities
-
-The workload language defines the following entities:
-* var  (a variable)
-* file (a single file)
-* fileset (a set of files)
-* process (an operating system process)
-* thread (an operating system thread)
-* flowop (a Filebench workload operation)
-
-This section will cover all the entities except for the flowops, which have their own section following this one.
-
-### vars
-
-A workload model can make use of variables, known as ''vars'' from within the model. Vars can be user defined, Filebench internally defined items, or externally defined environment variables. All vars are identified by a string preceded by a dollar sign "$". User defined vars can be created and assigned either integer or string values using the ''set'' command. Internal vars can be accessed by specifying the appropriate name enclosed in braces, while environment vars can be accessed by specifying the appropriate name enclosed in parentencies.
-
-> $user_defined_varname
-
-> ${stats | rate | date  |scriptname | hostname}
-
-> $(environment_varname)
-
-Variables can be used to set attributes for files, filesets, processes, threads, and flowops. Each var can hold either a boolean, 64 bit unsigned integer, double, or character string, or be empty.
-
-#### Regular vars
-
-Regular, user defined vars can be set to a value with a ''set'' command.
-
-> set $<user_defined_varname> = [true | false | <positive integer value> | <double precision floating point value> | <character string>]
-
-#### Random vars 
-
-Random variables are user defined entities that are defined with a random distribution which is used to pick a random value to return with each use. The are created with a ''define randvar'' command, and may have individual parameters set with ''set'' commands. The are used just like regular variables, but return a different value each time they are accessed. They are particularly useful with flowops.
-
-> define randvar name = $<user_defined_varname>, [type=[uniform | gamma | table]]
-[, seed=<value>] [, mean=<value>] [, gamma=<value>] [, min=<value>]
-[, round=<value>] [, randsrc=[urandom | rand48]
-[, randtable={{<%>,<min value>,<max value>}, ...}
-
-> set $<user_defined_varname>.<attribute name> = <value>
 
 ### Processes and Threads Entities
 
