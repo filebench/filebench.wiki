@@ -299,7 +299,7 @@ Defines a single file. Mandatory attributes of the file are `name`, `path`
 `prealloc` (create and fill the file with data), `paralloc` (allocate in
 parallel with other files), and `reuse` (reuse file if exists).
 
-Attributes:
+**Attributes**
 
 * `name`
   Mandatory. The name of the file.
@@ -342,27 +342,52 @@ Attributes:
 
 ### define process
 
-Process entities are used to hold attributes and other information about each operating system process. The ''define'' command is used to instantiate a given process entity, which may spawn multiple, identical copies if ''instances'' is specified as greater than 1 (the default is 1). The process(es) corresponding to the process entity may be run at a lower priority level by setting a value for the ''nice'' attribute. Each process consists of one or more threads.
+Process entities correspond to operating system processes. The
+`define process` command is used to instantiate a given process
+entity, which may spawn one or multiple, identical copies of a
+process.  Each process consists of one or more `thread`s.  A
+thread, in turn, consists of a set of `flowops` (operations)
+that define what should a thread do.
 
-Attributes:
+Basic process definition:
 
-;name
-:Mandatory. Name of the process.
+> ```define process name=<process_name> {
+>	thread name=<thread_name>,memsize=<thread_memory> {
+>		flowop read|write|... name=<
+>		...
+>	}
+> }```
 
-;instances
-:Optional. How many instances of this process to spawn. Default is 1.
+**Process attributes**
 
-;nice
-:Optional. Increase nice . Default is not to change the nice.
+* `name = `
+  Mandatory. Name of the process.
 
-> define process name=<process name> [,instances=<number of instances>] [,nice=<additional niceness>]
+* `instances`
+  Optional. How many instances of this process to spawn.
+  Default is 1.
+
+* nice
+  Optional. Increase nice. Default is not to change the nice.
+
+
+**Thread attributes**
+
+* `name = `
+  Mandatory. Name of the process.
+
+* `instances`
+  Optional. How many instances of this process to spawn.
+  Default is 1.
+
+
+** Syntax
+
+> ``` define process name=<process name>[,instances=<number of instances>][,nice=<additional niceness>]
 > {
-> ;
-> :thread ...
-> :[thread ... ]
-> :...
->
-> }
+>   thread name =<thread name>,memsize=<memory size>[,instances=<number of instances>][,nice=<additional niceness>] {
+>   }
+> }```
 
 ### create
 
