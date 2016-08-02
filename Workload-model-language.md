@@ -53,9 +53,9 @@ and flowops can be passed parameters using *attributes*.
 [fsyncset](#fsyncset) |
 
 
-[MakeDir](#MakeDir) |
-[RemoveDir](#RemoveDir) |
-[ListDir](#ListDir) |
+[MakeDir](#makedir) |
+[RemoveDir](#removedir) |
+[ListDir](#listdir) |
 
 [aiowrite](#aiowrite) |
 [aiowait](#aiowait) |
