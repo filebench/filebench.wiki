@@ -57,6 +57,10 @@ and flowops can be passed parameters using *attributes*.
 [RemoveDir](#RemoveDir) |
 [ListDir](#ListDir) |
 
+[aiowrite](#aiowrite) |
+[aiowait](#aiowait) |
+
+
 ---
 
 ## Commands
@@ -1000,45 +1004,79 @@ the `filesetname` attribute, and removes it.
 
 ### Flowop Asynchronous I/O Operations
 
-Filebench supports asynchronous writes and implements
-a mechanism to wait for their completion. An
-Asynchronous I/O (aio) element is used to associate
-the asynchronous write request with its subsequent
-completion. An `aiowrite` flowop will add an aio to
-the thread's aio list, an `aiowait` flowop will wait
-for half the current list to complete (minimum of 1),
-removing completed ones from the list.
-
 #### aiowrite
 
-Emulates posix aiowrite(). The size of the write is
-specified by the ''iosize'' attribute. If a fileset is
-specified, it writes to a file from the fileset
-referenced by the fd attribute, if it is supplied, to
-the default ''fd=0'' file, or to the next file of the
-sequence if the ''opennext'' attribute is set. If a
-''filename'' attribute is supplied instead, it will
-write to the named file. If the file is not already
-open, this flowop will open it, using the ''directio''
-and ''dsync'' attributes as described for the
-''openfile'' flowop. The flowop's ''workingset''
-attribute  will be used to set the maximum file size
-if it is non-zero, otherwise the filesetentry's
-fse_size will be used. The flowop issues the
-asynchronous write from a random offset in the
-threadflow's thread memory, with a size set by the
-''iosize'' attribute and at a random disk offset
-within the working set size.  This operation is
-currently only valid for random I/O, and returns an
-error if the flowop is set for sequential I/O. 
+Emulates POSIX aiowrite().  Filebench supports asynchronous writes and
+implements a mechanism to wait for their completion. An Asynchronous I/O (aio)
+element is used to associate the asynchronous write request with its subsequent
+completion. An `aiowrite` flowop will add an aio to the thread's aio list, an
+`aiowait` flowop will wait for half the current list to complete (minimum of
+1), removing completed ones from the list.
 
-> flowop aiowrite name=<name>,  filename|fileset=<fname>, iosize=<size>, random  [,directio] [,dsync] [,iters=<count>]  [,opennext] [,workingset=<size>] [,fd=<file desc num>]
+**Attributes**
+
+* `name = `
+  Mandatory. Flowop name.
+
+* `filesetname = `
+  `filename = `
+   Mandatory. Fileset to pick a file from. If file is not opened yet,
+   this flowop will open the file.
+
+* `iosize = `
+   I/O size.
+
+* `random`
+  Mandatory. Offset is picked randomly.
+   
+* directio
+  Optional. Open with DIRECT.
+
+* dsync
+  Optional. Open with SYNC.
+
+* iters
+
+* `opennext`
+
+
+* `workingset = `
+  Optional. Maximum value of the offset to pick withing the file.
+
+* `fd = `
+  Optional. File descriptor to use. Default is 0.
+
+**Syntax**
+
+> ```flowop aiowrite name=<name>,filename|fileset=<fname>,iosize=<size>,random[,directio][,dsync][,iters=<count>]  [,opennext][,workingset=<size>][,fd=<file desc num>]```
+
+**Examples**
+
+> ```flowop aiowrite name=myaiowrite,fileset="myfileset",iosize=4kb,random```
 
 #### aiowait
 
-Emulate posix aiowait(). Waits for the completion of half the outstanding asynchronous I/Os, or a single I/O, which ever is larger. The routine will return after a sufficient number of asynchronous writes issued by any thread in the procflow have completed, or a 1 second time-out elapses. All completed I/O operations are deleted from the thread's list of asynchronous I/Os in progress.
+Emulate posix aiowait(). Waits for the completion of half the outstanding
+asynchronous I/Os, or a single I/O, which ever is larger. The routine will
+return after a sufficient number of asynchronous writes issued by any thread in
+the procflow have completed, or a 1 second time-out elapses. All completed I/O
+operations are deleted from the thread's list of asynchronous I/Os in progress.
 
-> flowop aiowait name=<name>,target=<aiowrite-flowop>
+**Attributes**
+
+* `name = `
+  Mandatory. Flowop name.
+
+* `target = `
+  Mandatory. Which `aiowrite` flowop to wait for.
+
+**Syntax**
+
+> ```flowop aiowait name=<name>,target=<aiowrite-flowop>```
+
+**Example**
+
+> ```flowop aiowait name=myaiowait,target=myaiowrite```
 
 ### Flowop Synchronization Operations
 
