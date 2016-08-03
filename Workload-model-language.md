@@ -57,10 +57,25 @@ and flowops can be passed parameters using *attributes*.
 [RemoveDir](#removedir) |
 [ListDir](#listdir) |
 
+
 [aiowrite](#aiowrite) |
 [aiowait](#aiowait) |
 
 
+[block](#block) |
+[wakeup](#wakeup) |
+[semblock](#semblock) |
+[sempost](#sempost) |
+
+
+[eventlimit](#eventlimit) |
+[delay](#delay) |
+[hog](#hog) |
+[finishonbytes](#finishonbytes) |
+[finishoncount](#finishoncount) |
+[opslimit](#opslimit) |
+[iopslimit](#iopslimit) |
+[bwlimit](#bwlimit) |
 ---
 
 ## Commands
@@ -623,6 +638,8 @@ happen multiple times each time the flowop is invoked.
 
 > ```flowop <operation type name> name=<name> [,iters=<number of iterations per invocation>][,additional attributes]... 
 
+---
+
 ### File I/O Flowops 
 
 Reading and writing to files and filesets. On opening or
@@ -805,7 +822,9 @@ of at most ''iosize'' bytes is done.
 
 > flowop appendfilerand name=<name>, filename|fileset=<fname>, iosize=<size>\  [,dsync] [,iters=<count>] [,workingset=<size>] [,fd=<file-desc-number>] [,index=<file-index>]
 
-#### File Metadata Flowops
+---
+
+### File Metadata Flowops
 
 Opening, closing and stating files and filesets. On opening or
 creating a file, a file descriptor number can be specified.
@@ -941,6 +960,8 @@ it.
 
 > flowop deletefile name=<name>,fileset=<fname>[,fd=<file-desc-number>][,index=<file-index>]
 
+---
+
 ### Directory Flowops
 
 Making, listing and removing directories. The fileset
@@ -1001,6 +1022,8 @@ the `filesetname` attribute, and removes it.
 **Syntax**
 
 > flowop removedir name=<name>,fileset=<fname>[,fd=<directory-desc-number>][,index=<directory-index>]
+
+---
 
 ### Flowop Asynchronous I/O Operations
 
@@ -1078,85 +1101,293 @@ operations are deleted from the thread's list of asynchronous I/Os in progress.
 
 > ```flowop aiowait name=myaiowait,target=myaiowrite```
 
+---
+
 ### Flowop Synchronization Operations
 
 #### block
 
-Blocks the threadflow until woken up by the ''wakeup'' flowop.
+Blocks the threadflow until woken up by the `wakeup` flowop.
+
+**Attributes**
+
+* `name = `
+  Mandatory. Name of the flowop.
+
+**Syntax**
 
 > flowop block name=<name>
 
+**Examples**
+
+> flowop block name=myblock
+
 #### wakeup
 
-Wakes up one or more blocked target flowops. The set of targets consists of all flowops whose name matches this flowop's ''target'' attribute.
+Wakes up one or more blocked target flowops. 
+
+**Attributes**
+
+* `name = `
+  Mandatory. Name of the flowop.
+
+* `target = `
+  Name of the target flowop to wake up.
+  The set of targets consists of all
+  flowops whose name matches this flowop's `target` attribute.
+
+**Syntax**
 
 > flowop wakeup name=<name>,target=<block-flowop>
 
 #### semblock
 
-Attempts to pass a semaphore and blocks if necessary. Can be compiled to use either System V or posix semaphores, but the System V semaphore version is produced by the currently set source code defines.
+Attempts to pass a semaphore and blocks if necessary. 
 
-> flowop semblock name=<name>, value=<decrement-to-receive>, highwater=<inbound-queue-max>
+**Attributes**
+
+* `name = `
+  Mandatory. Name of the flowop.
+
+* `value = `
+  Value to decrement before proceeding.
+
+* `highwater`
+  Maximum value that semaphore can grow up to.
+
+**Syntax**
+
+> ```flowop semblock name=<name>,value=<decrement-to-receive>, highwater=<inbound-queue-max>```
+
+**Examples**
+
+> ```flowop semblock name=mysem,value=1, highwater=100```
 
 #### sempost
 
-Post to a set of ''semblock'' flowops identified by the ''target'' attribute. Either System V or posix semaphores are used, as described for semblock.
+Post to a set of `semblock` flowops identified by the `target` attribute.
 
-> flowop sempost name=<name>, target=<semblock-flowop>, value=<increment-to-post>
+**Attributes**
+
+* `name = `
+  Name of the flowop.
+
+* `target = `
+  Target semblock flowops to post increment.
+
+* `value = `
+  Value to post to the semblock.
+
+**Syntax**
+
+> ```flowop sempost name=<name>,target=<semblock-flowop>,value=<increment-to-post>```
+
+**Examples**
+
+> ```flowop sempost name=mysempost,target=mysemblock,value=1```
+
+---
 
 ### Flowop Misc Operation
 
 #### hog
 
-Consumes CPU cycles and memory bandwidth by looping for ''value'' iterations, while setting the first byte of the thread's memory region to 1 on each iteration.
+Consumes CPU cycles and memory bandwidth by looping for `value` iterations,
+while setting the first byte of the thread's memory region to 1 on each
+iteration.
 
-> flowop hog name=<name>,value=<number-of-mem-ops>
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `value = `
+   Mandatory. Number of loops to make.
+
+**Syntax**
+
+> ```flowop hog name=<name>,value=<number-of-mem-ops>```
+
+**Examples**
+
+> ```flowop hog name=myhog,value=1000```
 
 #### delay
 
-Delays for ''value'' number of seconds using the user sleep routine.
+Delays for `value` number of seconds using the user sleep routine.
 
-> flowop delay name=<name>,value=<number-of-seconds>
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `value = `
+   Mandatory. Number of seconds to sleep for.
+
+**Syntax**
+
+> ```flowop delay name=<name>,value=<number-of-seconds>```
+
+**Examples**
+
+> ```flowop delay name=mydelay,value=5```
 
 #### eventlimit
 
-Completes one invocation per posted event. If events are available, it removes one and continues to the next flowop, otherwise it blocks until one or more new events are posted.
+Completes one invocation per posted event. If events are available, it removes
+one and continues to the next flowop, otherwise it blocks until one or more new
+events are posted.
 
-> flowop eventlimit name=<name>
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+**Syntax**
+
+> ```flowop eventlimit name=<name>```
+
+**Examples**
+
+> ```flowop eventlimit name=myeventlimit```
 
 #### bwlimit
 
-Blocks the calling thread if the number of bytes of I/O issued exceeds one megabyte times the number of posted events, thus limiting the average I/O byte rate to one megabyte times the event rate.  To set the event rate see [http://www.solarisinternals.com/wiki/index.php/FileBench_Workload_Language#rate rate]. If a target flowop is specified than the i/o bandwidth produced by that particular flowop (separately for each thread) sets the limit.
+Blocks the calling thread if the number of bytes of I/O issued exceeds one
+megabyte times the number of posted events, thus limiting the average I/O byte
+rate to one megabyte times the event rate.  To set the event rate see use
+`eventgen rate` command. If a target flowop is specified than the I/O bandwidth
+produced by that particular flowop (separately for each thread) sets the limit.
 
-> flowop bwlimit name=<name>,[target=<io-producing-flowop]
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `target = `
+   Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+**Syntax**
+
+> ```flowop bwlimit name=<name>,[target=<io-producing-flowop]```
+
+**Examples**
+
+> ```flowop bwlimit name=mybwlimit```
 
 #### iopslimit
 
-Blocks the calling thread if the number of issued I/O operations exceeds the number of posted events, thus limiting the average I/O operation rate to one I/O per event. If a target flowop is specified than the i/o operations produced by that particular flowop (separately for each thread) sets the limit.
+Blocks the calling thread if the number of issued I/O operations exceeds the
+number of posted events, thus limiting the average I/O operation rate to one
+I/O per event.  To set the event rate see use `eventgen rate` command.  If a
+target flowop is specified than the i/o operations produced by that particular
+flowop (separately for each thread) sets the limit.
 
-> flowop iopslimit name=<name>,[target=<io-producing-flowop]
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `target = `
+   Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+**Syntax**
+
+> ```flowop iopslimit name=<name>,[target=<io-producing-flowop]```
+
+**Examples**
+
+> ```flowop iopslimit name=myiopslimit```
 
 #### opslimit
 
-Blocks the calling thread if the number of issued filebench operations exceeds the number of posted events, thus limiting the average filebench operation rate to one per event. If a target flowop is specified than the operations (generally number of times called) produced by that particular flowop (separately for each thread) sets the limit.
+Blocks the calling thread if the number of issued filebench operations exceeds
+the number of posted events, thus limiting the average filebench operation rate
+to one per event. If a target flowop is specified than the operations
+(generally number of times called) produced by that particular flowop
+(separately for each thread) sets the limit.
 
-> flowop opslimit name=<name>,[target=<any-flowop]
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `target = `
+   Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+**Syntax**
+
+> ```flowop opslimit name=<name>,[target=<any-flowop]```
+
+**Examples**
+
+> ```flowop opslimit name=myopslimit```
 
 #### finishoncount
 
-Stops the filebench run when the number of I/O operations specified by ''value'' have been performed. If a target flowop is specified than the operations count produced by that particular flowop (separately for each thread) determines when to stop.
+Stops the filebench run when the number of I/O operations specified by
+`value` have been performed. If a target flowop is specified than the
+operations count produced by that particular flowop (separately for each
+thread) determines when to stop.
 
-> flowop finishoncount name=<name>,value=<ops/s>,[target=<any-flowop]
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `value= `
+   Mandatory. The number of operations to finish on.
+
+* `target = `
+   Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+**Syntax**
+
+> ```flowop finishoncount name=<name>,value=<ops>,[target=<any-flowop]```
+
+**Examples**
+
+> ```flowop finishoncount name=<name>,value=<ops/s>,[target=<any-flowop]```
+
 
 #### finishonbytes
 
-Stops the filebench run when the number of bytes of I/O specified by ''value'' have been read and/or written. If a target flowop is specified than the i/o bandwidth produced by that particular flowop (separately for each thread) determines when to stop.
+Stops the filebench run when the number of bytes of I/O specified by `value`
+have been read and/or written. If a target flowop is specified than the I/O
+bandwidth produced by that particular flowop (separately for each thread)
+determines when to stop.
+
+**Attributes**
+
+* `name = `
+   Mandatory. Name of the flowop.
+
+* `value= `
+   Mandatory. The number of megabytes to finish on.
+
+* `target = `
+   Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+**Syntax**
 
 > flowop finishonbytes name=<name>,value=<bytes>,[target=<io-producing-flowop]
 
+**Examples**
+
+> flowop finishonbytes name=myfinish,value=1024000
+
+
 ## Attributes
 
-The behavior of processes, threads and flowops can be modified by supplying them with attributes. Some attributes are required, others are optional and have default values which will be used if they are not supplied. Some attributes are booleans, that is they are true if supplied and false if not. Other attributes take numeric or string values, sometimes with default values if a value is not supplied. The supplied values may either be a constant string or integer, as appropriate, or may be a string or integer variable which has had a value assigned to it by a ''set'' command. For example, directing a fileset to pre allocate 100% of its files can be done by any of the following:
+The behavior of processes, threads and flowops can be modified by supplying
+them with attributes. Some attributes are required, others are optional and
+have default values which will be used if they are not supplied. Some
+attributes are booleans, that is they are true if supplied and false if not.
+Other attributes take numeric or string values, sometimes with default values
+if a value is not supplied. The supplied values may either be a constant string
+or integer, as appropriate, or may be a string or integer variable which has
+had a value assigned to it by a ''set'' command. For example, directing a
+fileset to pre allocate 100% of its files can be done by any of the following:
 
 > define fileset name=foo, prealloc
 
@@ -1165,25 +1396,41 @@ The behavior of processes, threads and flowops can be modified by supplying them
 > set $preallocpercent = 100
 > define fileset name=foo, prealloc=$preallocpercent
 
-In this section, ''<intval>'' will be used to designate either an integer or an integer variable, wile ''<strval>'' will be used to designate either a string or a string variable.
+In this section, ''<intval>'' will be used to designate either an integer or an
+integer variable, wile ''<strval>'' will be used to designate either a string
+or a string variable.
 
 ### cached
 
-When specified, this attribute prevents the filesystem caches from being flushed after file or fileset creation or reuse. If not specified, filebench will attempt to flush filesystem caches so as to prevent a workload's I/Os from running completely out of filesystem cache.
+When specified, this attribute prevents the filesystem caches from being
+flushed after file or fileset creation or reuse. If not specified, filebench
+will attempt to flush filesystem caches so as to prevent a workload's I/Os from
+running completely out of filesystem cache.
 
-Note: for ZFS we will still do the 'zpool export/import' (via the 'fs_flush' script to get rid of the cached copy in the ARC) even if "cached" is set to true.
+Note: for ZFS we will still do the 'zpool export/import' (via the 'fs_flush'
+script to get rid of the cached copy in the ARC) even if "cached" is set to
+true.
 
 > define file | fileset ... ,cached ...
 
 ### dirwidth
 
-The ''dirwidth'' attribute of a fileset specifies the average number of entries in each directory created as part of the fileset. Filebench also uses this in combination with the total number of files in the fileset to calculate the required mean depth of the fileset's directory tree. The default is a dirwidth of 0, which specifies a single level directory containing all the files of the fileset.
+The ''dirwidth'' attribute of a fileset specifies the average number of entries
+in each directory created as part of the fileset. Filebench also uses this in
+combination with the total number of files in the fileset to calculate the
+required mean depth of the fileset's directory tree. The default is a dirwidth
+of 0, which specifies a single level directory containing all the files of the
+fileset.
 
 > define fileset ... ,dirwidth=<intval>
 
 ### dirgamma
 
-The ''dirgamma'' attribute of a fileset specifies the alpha parameter of the gamma distribution which will be used to decide whether a given subdirectory contains files or additional subdirectories. If the dirgamma attribute is not specified, it defaults to 1500. The value can range from 100 to 10000, and the corresponds to a gamma of 0.1 to 10.
+The ''dirgamma'' attribute of a fileset specifies the alpha parameter of the
+gamma distribution which will be used to decide whether a given subdirectory
+contains files or additional subdirectories. If the dirgamma attribute is not
+specified, it defaults to 1500. The value can range from 100 to 10000, and the
+corresponds to a gamma of 0.1 to 10.
 
 > define fileset ... ,dirgamma=<intval>
 
@@ -1193,25 +1440,49 @@ The ''namelength'' attribute is not presently supported.
 
 ### filesize
 
-The ''filesize'' attribute of a file or fileset specifies the size of file(s) that will be created. If a fileset and filegamma has been specified as other than 0, the filesize attribute will actually specify the mean file size, with the actual size of each file based on the gamma distribution with alpha based on the filegamma attribute.
+The ''filesize'' attribute of a file or fileset specifies the size of file(s)
+that will be created. If a fileset and filegamma has been specified as other
+than 0, the filesize attribute will actually specify the mean file size, with
+the actual size of each file based on the gamma distribution with alpha based
+on the filegamma attribute.
 
 > define file | fileset ... ,filesize=<intval>
 
 ### filesizegamma
 
-The ''filesize'' attribute of a fileset specifies the alpha parameter for the gamma distribution used to select the sizes of each file created as part of a fileset, where the mean file size is specified by the ''filesize'' attribute. If the filesizegamma attribute is set to zero, all files will be created with ''filesize'' number of bytes. This attribute also specifies the mean width of each created subdirectory, with the actual width selected from a gamma distribution with alpha of dirgamma. If the filesizegamma attribute is not specified, it defaults to 1500. The value can range from 100 to 10000, and the corresponds to a gamma of 0.1 to 10.
+The ''filesize'' attribute of a fileset specifies the alpha parameter for the
+gamma distribution used to select the sizes of each file created as part of a
+fileset, where the mean file size is specified by the ''filesize'' attribute.
+If the filesizegamma attribute is set to zero, all files will be created with
+''filesize'' number of bytes. This attribute also specifies the mean width of
+each created subdirectory, with the actual width selected from a gamma
+distribution with alpha of dirgamma. If the filesizegamma attribute is not
+specified, it defaults to 1500. The value can range from 100 to 10000, and the
+corresponds to a gamma of 0.1 to 10.
 
 > define fileset ... ,filesizegamma=<intval>
 
 ### directio
 
-Specifies opening the file in direct, rather than buffered, I/O mode. Essentially bypasses filesystem caches, so each I/O request results in an actual I/O to the attached device. Needs to be specified with the flowop that opens the file, which is often openfile, but can be one of the other I/O flowops.
+Specifies opening the file in direct, rather than buffered, I/O mode.
+Essentially bypasses filesystem caches, so each I/O request results in an
+actual I/O to the attached device. Needs to be specified with the flowop that
+opens the file, which is often openfile, but can be one of the other I/O
+flowops.
 
 > flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,directio
 
 ### dsync
 
-Specifies the use of synchronous writes, which do not complete until the attached device has written the data to non volatile storage. Not only does this disable filesystem write back caching, it also is supposed to prevent device (such as an attached disk drive) from doing write back caching. This attribute needs to be specified with all flowops that might open the file, as the file must be opened as a synchronous file for this attribute to be effective. While openfile is often used for that purpose, any of the other flowops will open a file if it is not already open, so they may need the attribute defined as well.
+Specifies the use of synchronous writes, which do not complete until the
+attached device has written the data to non volatile storage. Not only does
+this disable filesystem write back caching, it also is supposed to prevent
+device (such as an attached disk drive) from doing write back caching. This
+attribute needs to be specified with all flowops that might open the file, as
+the file must be opened as a synchronous file for this attribute to be
+effective. While openfile is often used for that purpose, any of the other
+flowops will open a file if it is not already open, so they may need the
+attribute defined as well.
 
 > flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,dsync
 
