@@ -312,8 +312,9 @@ This will help to explain how reuse and trustree.
    Fileset names are later used by flowops to refer to specific filesets.
 
 * `path = `
-
    Mandatory. Path to the directory where the files are created.
+   The `path` directive is used in the fileset clause to set the prefix path for the
+   dataset. It is often set at the head of the script or passed in as a parameter:
 
 * `entries = `
 
@@ -323,10 +324,12 @@ This will help to explain how reuse and trustree.
    from the very beginning of the Filebench run.
    See `prealloc` attribute to control the ratio
    of initially created files.
-   Default value is 1,024B.
+   Default value is 1,024.
+   Filesets are typically used to create a group of files, and the `entries`
+   attribute is used to set the number of such files. If the `entries` attribute
+   is not specified, only one file will be created.
 
 * `filesize = `
-
   `size = `
 
    Optional. The size of every file in a fileset.
@@ -336,6 +339,10 @@ This will help to explain how reuse and trustree.
    than 0, the filesize attribute will actually specify the mean file size, with
    the actual size of each file based on the gamma distribution with alpha based
     on the filegamma attribute.
+   The `size` attribute is used with the define file and define fileset
+   commands. For define file it sets the size of the file. For define fileset, it
+   sets the mean size of the files, with the actual size set by the gamma random
+   distribution specified for the fileset.
 
 * `prealloc =`
 
@@ -346,6 +353,13 @@ This will help to explain how reuse and trustree.
    Default value, if `prealloc` is not specified, is 0.
    If `prealloc` is specified without a number
    then the value is 100.
+   The files defined by the file or fileset entities can either exist as potential
+   files or actual ones. As a potential one, information about them is kept by the
+   file or fileset entity, but the do not occupy disk space or exist in a
+   directory. If they do not exist they can be created later with the `creatfile`
+   flowop. When used with a file, the `prealloc` attribute specifies that the file
+   should actually exist. When used with a fileset, it specifies the percentage of
+   files that should actually exist, with a default value of 100%.
 
 * `reuse`
 
@@ -360,6 +374,13 @@ This will help to explain how reuse and trustree.
    If `reuse` is not set and a fileset exists, it will
    be completely removed before being recreated from scratch.
 
+  Optional. Whether to reuse the file or recreate it if it already exists.
+  the `reuse` attribute allows the reuse of existing files or filesets which
+  have the same name as the specified file or fileset. if the file is too large
+  it will be truncated, and if it is too small it will be rewritten. a fileset
+  with a matching name will also be reused, with individual files adjusted to
+  match their new specified sizes.
+
 * `trusttree`
 
    Optional. Whether to completely trust the existing fileset.
@@ -370,6 +391,9 @@ This will help to explain how reuse and trustree.
 
    Optional. Allocate files on a file system in parallels using 32 threads.
    By default, single thread is used.
+   Use of this attribute can speed up the pre allocation of files, by creating and
+   writing them in parallel. However, it only works with files at present, not
+   filesets.
 
 * `readonly`
 
@@ -440,15 +464,28 @@ parallel with other files), and `reuse` (reuse file if exists).
 
 * `path`
   Mandatory. Path to the directory where the file is created.
+  The `path` directive is used in the fileset clause to set the prefix path for the
+  dataset. It is often set at the head of the script or passed in as a parameter:
+
 
 * `size`
   Optional. The size of files in the fileset. Dedault is 1KiB (1,024B).
+  The `size` attribute is used with the define file and define fileset
+  commands. For define file it sets the size of the file. For define fileset, it
+  sets the mean size of the files, with the actual size set by the gamma random
+  distribution specified for the fileset.
+
 
 * `prealloc`
   Optional. Prealloc or not. 
 
 * `reuse`
   Optional. Whether to reuse the file or recreate it if it already exists.
+  the `reuse` attribute allows the reuse of existing files or filesets which
+  have the same name as the specified file or fileset. if the file is too large
+  it will be truncated, and if it is too small it will be rewritten. a fileset
+  with a matching name will also be reused, with individual files adjusted to
+  match their new specified sizes.
 
 * `trusttree`
   Optional. Trust that file exist.
@@ -550,7 +587,12 @@ define process name=filewriter,instances=1
 
 * nice
   Optional. Increase nice. Default is not to change the nice.
-
+  The `nice` attribute allows you to lower the priority of the process (or set of
+  processes if multiple instances are requested) below that of what it otherwise
+  would be. Note that all processes are automatically set to a lower priority
+  than the master process controlling the run. But if you want a particular
+  process to be at a lower priority than the others, specify `nice` with some
+  integer value to accomplish this.
 
 **Thread attributes**
 
@@ -562,6 +604,8 @@ define process name=filewriter,instances=1
   in the beginning. The thread will zero-out this region
   before the run and will allocate buffers for read and write
   flowops from this region. Default is XXXmb.
+  This parameter in the thread clause sets the size
+  of the private memory segment of the thread.
 
 * `instances = `
   Optional. How many instances of this process to spawn.
@@ -574,6 +618,7 @@ define process name=filewriter,instances=1
 * `useism`
   Optional. Use shared memory instead of per-thread memory
   for all threads.
+  The `useism` attribute tells the thread to use shared memory for its thread memory region.
 
 **Syntax**
 
@@ -718,6 +763,11 @@ end?]
 
 * `name = `
   Mandatory. Name 
+  Names must be globally unique within an entity
+  type. Thus if you have two processes, each of which has a read type flowop, you
+  must make sure that both read flowops have unique names, such as name=read1
+  name=read2.
+
 
 * `filesetname = `
   `filename = `
@@ -728,7 +778,10 @@ end?]
    specify which particular fileset to access.
 
 * `iosize = `
-  Mandtory?
+  Mandatory?
+  The `iosize` attribute is used to specify the size of the
+  I/O operatio. It defaults to XXX.
+
 
 * `directio`
   Specifies opening the file in direct, rather than buffered, I/O mode.
@@ -759,6 +812,21 @@ end?]
   The `opennext` attribute is used with I/O flowops to indicate that the flowop
   should open a different file with each invocation.  XXX there is something
   funky with this in the code.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
+* `random`
+  Specify that a random location within the file be picked for access. Without
+  this attribute, the next sequential file blocks will be read or written.
+
+* `workingset =`
+  The `workingset` attribute is used by some I/O flowops to specify a maximum
+  byte range of the file that will actually be read from or written to. This can
+  be less than the actual file size, or for writes may also be larger than the
+  current size, where it serves to set the maximum size the file can grow to.
 
 **Syntax**
 
@@ -802,6 +870,15 @@ of `filesize` bytes (as defined in fileset).
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
 
+* `iosize = `
+  Mandatory?
+  The `iosize` attribute is used to specify the size of the
+  I/O operatio. It defaults to XXX.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 XXX
 
@@ -833,6 +910,9 @@ sequential location.
 * `name = `
 
 * `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 * `directio`
   Specifies opening the file in direct, rather than buffered, I/O mode.
@@ -871,6 +951,21 @@ sequential location.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iosize = `
+  Mandatory?
+  The `iosize` attribute is used to specify the size of the
+  I/O operatio. It defaults to XXX.
+
+* `random`
+  Specify that a random location within the file be picked for access. Without
+  this attribute, the next sequential file blocks will be read or written.
+
+* `workingset =`
+  The `workingset` attribute is used by some I/O flowops to specify a maximum
+  byte range of the file that will actually be read from or written to. This can
+  be less than the actual file size, or for writes may also be larger than the
+  current size, where it serves to set the maximum size the file can grow to.
 
 **Syntax**
 
@@ -924,6 +1019,16 @@ source file is done.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iosize = `
+  Mandatory?
+  The `iosize` attribute is used to specify the size of the
+  I/O operatio. It defaults to XXX.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 **Syntax**
 
@@ -982,6 +1087,22 @@ set by the `iosize` attribute.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iosize = `
+  Mandatory?
+  The `iosize` attribute is used to specify the size of the
+  I/O operatio. It defaults to XXX.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
+* `workingset =`
+  The `workingset` attribute is used by some I/O flowops to specify a maximum
+  byte range of the file that will actually be read from or written to. This can
+  be less than the actual file size, or for writes may also be larger than the
+  current size, where it serves to set the maximum size the file can grow to.
 
 *Syntax*
 
@@ -1042,6 +1163,16 @@ of at most ''iosize'' bytes is done.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iosize = `
+  Mandatory?
+  The `iosize` attribute is used to specify the maximum size of the
+  I/O operation. It defaults to XXX.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 *Syntax*
 
@@ -1111,13 +1242,20 @@ integrity constraints by setting the `dsync` attribute.
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
 
-**Syntax**
-
-> flowop write name=<name>,filesetname|filename=<fname>,iosize=<size>[,
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
 
 **Syntax**
 
 > flowop createfile name=<name>,filesetname=<fname>[,fd=<file-desc-number>][,directio][,dsync][,index=<file-index>]
+
+**Examples**
+
+> flowop createfile name=mycreatefile,filesetname=myfileset
+
 
 #### openfile
 
@@ -1171,7 +1309,11 @@ integrity constraints by setting the `dsync` attribute.
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
 
-XXX
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
 
 **Syntax**
 
@@ -1196,6 +1338,12 @@ on the referenced file.
   descriptors or does involved opens/closes using a limited or extended range of
   descriptors.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
+
 **Syntax**
 
 > flowop closefile name=<name> [,fd=<file-desc-number>]
@@ -1218,6 +1366,12 @@ Emulates fsync of a file. The file referenced by the
   descriptors or does involved opens/closes using a limited or extended range of
   descriptors.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
+
 **Syntax**
 
 > flowop fsync name=<name>[,fd=<file-desc-number>]
@@ -1231,6 +1385,11 @@ operation on every open (XX) file of the fileset.
 
 * `name = `
   Mandatory. Name of the flowop. XXX
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 **Syntax**
 
@@ -1255,6 +1414,12 @@ operation on it.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
 
 **Syntax**
 
@@ -1287,6 +1452,12 @@ it.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
 
 **Syntax**
 
@@ -1333,6 +1504,12 @@ it.
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
+
 **Syntax**
 
 XXX: Why FD is needed here?..
@@ -1367,6 +1544,12 @@ it.
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
+
 **Syntax**
 
 > flowop listdir name=<name>,fileset=<fname>[,fd=<directory-desc-number>][,index=<directory-index>]
@@ -1397,6 +1580,12 @@ the `filesetname` attribute, and removes it.
    flowops to specify which particular file to access.  The `filesetname`
    attribute specifies the name of a fileset. It is used with I/O flowops to
    specify which particular fileset to access.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+  XXX: but what happens with fd in the followin iterations?
 
 **Syntax**
 
@@ -1430,10 +1619,15 @@ completion. An `aiowrite` flowop will add an aio to the thread's aio list, an
    specify which particular fileset to access.
 
 * `iosize = `
-   I/O size.
+  Mandatory?
+  The `iosize` attribute is used to specify the size of the
+  I/O operatio. It defaults to XXX.
 
 * `random`
   Mandatory. Offset is picked randomly.
+  Specify that a random location within the file be picked for access. Without
+  this attribute, the next sequential file blocks will be read or written.
+
    
 * directio
   Optional. Open with DIRECT.
@@ -1455,8 +1649,10 @@ completion. An `aiowrite` flowop will add an aio to the thread's aio list, an
   flowops will open a file if it is not already open, so they may need the
   attribute defined as well.
 
-
 * `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 * `opennext`
   The `opennext` attribute is used with I/O flowops to indicate that the flowop
@@ -1465,6 +1661,10 @@ completion. An `aiowrite` flowop will add an aio to the thread's aio list, an
 
 * `workingset = `
   Optional. Maximum value of the offset to pick withing the file.
+  The `workingset` attribute is used by some I/O flowops to specify a maximum
+  byte range of the file that will actually be read from or written to. This can
+  be less than the actual file size, or for writes may also be larger than the
+  current size, where it serves to set the maximum size the file can grow to.
 
 * `fd = `
   Optional. File descriptor to use. Default is 0.
@@ -1519,6 +1719,11 @@ Blocks the threadflow until woken up by the `wakeup` flowop.
 * `name = `
   Mandatory. Name of the flowop.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > flowop block name=<name>
@@ -1541,6 +1746,11 @@ Wakes up one or more blocked target flowops.
   The set of targets consists of all
   flowops whose name matches this flowop's `target` attribute.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > flowop wakeup name=<name>,target=<block-flowop>
@@ -1559,6 +1769,14 @@ Attempts to pass a semaphore and blocks if necessary.
 
 * `highwater`
   Maximum value that semaphore can grow up to.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
+* `blocking`
+  XXX
 
 **Syntax**
 
@@ -1582,6 +1800,14 @@ Post to a set of `semblock` flowops identified by the `target` attribute.
 
 * `value = `
   Value to post to the semblock.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
+* `blocking`
+  XXX
 
 **Syntax**
 
@@ -1609,6 +1835,11 @@ iteration.
 * `value = `
    Mandatory. Number of loops to make.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > ```flowop hog name=<name>,value=<number-of-mem-ops>```
@@ -1629,6 +1860,11 @@ Delays for `value` number of seconds using the user sleep routine.
 * `value = `
    Mandatory. Number of seconds to sleep for.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > ```flowop delay name=<name>,value=<number-of-seconds>```
@@ -1647,6 +1883,11 @@ events are posted.
 
 * `name = `
    Mandatory. Name of the flowop.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 **Syntax**
 
@@ -1672,6 +1913,11 @@ produced by that particular flowop (separately for each thread) sets the limit.
 * `target = `
    Optional. Flowop which I/O is counted. Defaultis is all threads.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > ```flowop bwlimit name=<name>,[target=<io-producing-flowop]```
@@ -1696,6 +1942,11 @@ flowop (separately for each thread) sets the limit.
 * `target = `
    Optional. Flowop which I/O is counted. Defaultis is all threads.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > ```flowop iopslimit name=<name>,[target=<io-producing-flowop]```
@@ -1719,6 +1970,11 @@ to one per event. If a target flowop is specified than the operations
 
 * `target = `
    Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
 
 **Syntax**
 
@@ -1745,6 +2001,12 @@ thread) determines when to stop.
 
 * `target = `
    Optional. Flowop which I/O is counted. Defaultis is all threads.
+
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 
 **Syntax**
 
@@ -1773,6 +2035,11 @@ determines when to stop.
 * `target = `
    Optional. Flowop which I/O is counted. Defaultis is all threads.
 
+* `iters = `
+  Individual flowops may be executed multiple times each time they are invoked
+  by setting the `iters` attribute to the desired number of executions. If not
+  specified, the flowop will only be executed once each time it is invoked.
+
 **Syntax**
 
 > flowop finishonbytes name=<name>,value=<bytes>,[target=<io-producing-flowop]
@@ -1780,147 +2047,3 @@ determines when to stop.
 **Examples**
 
 > flowop finishonbytes name=myfinish,value=1024000
-
-
-## Attributes
-
-### iosize
-
-The `iosize` attribute is used with I/O commands to specify the size of the
-I/O operations (i.e. disk reads) that they will perform. It defaults to zero if
-omitted.
-
-> flowop read|aiowrite|openfile|write|appendfile|appendfilerand ... ,iosize=<intval>
-
-### iters
-
-Individual flowops may be executed multiple times each time they are invoked by
-setting the ''iters'' attribute to the desired number of executions. If not
-specified, the flowop will only be executed once each time it is invoked.
-
-> flowop ... ,iters=<intval>
-
-### memsize
-
-This parameter in the thread clause sets the size of the private memory segment of the thread.
-
-> define process name=filewriter,instances=1
-> {
->  thread name=filewriterthread,memsize=10m,instances=1
->  {
->    flowop ....
->  }
->}
-
-> thread ... ,memsize=<intval>
-
-### name
-
-Files, filesets, processes, threads and flowops all require names, which are set with the ''name'' attribute. Names must be globally unique within an entity type. Thus if you have two processes, each of which has a read type flowop, you must make sure that both read flowops have unique names, such as name=read1 name=read2.
-
-> define file|define fileset|define process|thread|flowop name=<strval> ...
-
-### nice
-
-The ''nice'' attribute allows you to lower the priority of the process (or set of processes if multiple instances are requested) below that of what it otherwise would be. Note that all processes are automatically set to a lower priority than the master process controlling the run. But if you want a particular process to be at a lower priority than the others, specify ''nice'' with some integer value to accomplish this.
-
-> process ... ,nice=<intval>
-
-### entries
-
-Filesets are typically used to create a group of files, and the ''entries'' attribute is used to set the number of such files. If the ''entries'' attribute is not specified, only one file will be created.
-
-> define fileset ... ,entries=<intval>
-
-### prealloc
-
-The files defined by the file or fileset entities can either exist as potential files or actual ones. As a potential one, information about them is kept by the file or fileset entity, but the do not occupy disk space or exist in a directory. If they do not exist they can be created later with the ''creatfile'' flowop. When used with a file, the ''prealloc'' attribute specifies that the file should actually exist. When used with a fileset, it specifies the percentage of files that should actually exist, with a default value of 100%.
-
-> define file | fileset ... ,prealloc[=<intval>]
-
-### paralloc
-
-Use of this attribute can speed up the pre allocation of files, by creating and writing them in parallel. However, it only works with files at present, not filesets.
-
-> define file ... ,paralloc
-
-### reuse
-
-The ''reuse'' attribute allows the reuse of existing files or filesets which have the same name as the specified file or fileset. If the file is too large it will be truncated, and if it is too small it will be rewritten. A fileset with a matching name will also be reused, with individual files adjusted to match their new specified sizes.
-
-> define file | fileset ... ,reuse
-
-### path
-
-The path directive is used in the fileset clause to set the prefix path for the dataset. It is often set at the head of the script or passed in as a parameter:
-
-> set $dir=/tmp
-> define fileset name=myset,path=$dir,size=16k,entries=1000,dirwidth=20
-
-> define fileset ... ,path=<strval>
-
-### random
-
-The ''random'' attribute is used with the read, write and aiowrite flowops to specify that a random location within the file be picked for access. Without this attribute, the next sequential file blocks will be read or written.
-
-> flowop read | aiowrite | write ... ,random
-
-### rate
-
-The ''rate'' attribute is used to set the event generation rate for the event generator as part of the ''eventgen'' command.
-
-> eventgen rate=<intval>
-
-### size
-
-The ''size'' attribute is used with the define file and define fileset commands. For define file it sets the size of the file. For define fileset, it sets the mean size of the files, with the actual size set by the gamma random distribution specified for the fileset.
-
-> define file | fileset ... ,size=<intval>
-
-### target
-
-Certain flowops depend on actions in other flowops, in which case they need a ''target'' attribute to tell them the name of the flowop on which they are depending. A prime example is the semaphore flowops, as illustrated in the following example from the oltp.f workload:
-
->   ...
->
->    flowop semblock name=lg-block,value=3200,highwater=1000
->
->   ...
->
->    flowop sempost name=shadow-post-lg,value=1,target=lg-block,blocking
->
->   ...
-
-Here the sempost flowop has a target of lg-block, the name of the associated semblock flowop. The actual semaphore is created by the semblock flowop, but the sempost flowop will use the ''lg-block'' target to find it and do the requested post operation on it.
- 
-> flowop ... ,target=<strval>
-
-### useism
-
-The ''useism'' attribute tells the thread to use shared memory for its thread memory region.
-
-> thread ... ,useism
-
-### value
-
-The ''value'' attribute is used for passing miscellaneous integer values to the flowops. The exact meaning is dependent on the particular use.
-
-> flowop ... ,value=<intval>
-
-### workingset
-
-The ''workingset'' attribute is used by some I/O flowops to specify a maximum byte range of the file that will actually be read from or written to. This can be less than the actual file size, or for writes may also be larger than the current size, where it serves to set the maximum size the file can grow to.
-
-> flowop read | aiowrite | write | appendfile | appendfilerand ... workingset=<intval>
-
-### blocking
-
-Used with semaphore flowops.
-
-> flowop sempost|semblock ... ,blocking
-
-### highwater
-
-Used with the ''semblock'' semaphore flowop.
-
-> flowop semblock ... ,highwater=<intval>
