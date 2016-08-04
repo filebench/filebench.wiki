@@ -76,6 +76,7 @@ and flowops can be passed parameters using *attributes*.
 [opslimit](#opslimit) |
 [iopslimit](#iopslimit) |
 [bwlimit](#bwlimit) |
+
 ---
 
 ## Commands
@@ -330,6 +331,11 @@ This will help to explain how reuse and trustree.
 
    Optional. The size of every file in a fileset.
    Default is 1KiB.
+   The `filesize` attribute of a file or fileset specifies the size of file(s)
+   that will be created. If a fileset and filegamma has been specified as other
+   than 0, the filesize attribute will actually specify the mean file size, with
+   the actual size of each file based on the gamma distribution with alpha based
+    on the filegamma attribute.
 
 * `prealloc =`
 
@@ -378,11 +384,21 @@ This will help to explain how reuse and trustree.
 * `dirwidth`
 
    Optional. How many files to create per directory.
-   Default value is XXX.
+   The `dirwidth` attribute of a fileset specifies the average number of entries
+   in each directory created as part of the fileset. Filebench also uses this in
+   combination with the total number of files in the fileset to calculate the
+   required mean depth of the fileset's directory tree. The default is a dirwidth
+   of 0, which specifies a single level directory containing all the files of the
+   fileset.  Default value is XXX.
 
 * `dirgamma`
 
    Optional. Gamma for gamma distribution for files in dirwidth.
+   The `dirgamma` attribute of a fileset specifies the alpha parameter of the
+   gamma distribution which will be used to decide whether a given subdirectory
+   contains files or additional subdirectories. If the dirgamma attribute is not
+   specified, it defaults to 1500. The value can range from 100 to 10000, and the
+   corresponds to a gamma of 0.1 to 10.
 
 * `didepthrv`
 
@@ -479,6 +495,17 @@ created by setting a value for the `memsize` attribute. If the
 ''useism'' attribute is set then IPC shared memory will be used,
 otherwise thread local memory will be used.
 
+When process and threads are specified using the `define` command, the
+`instances` attribute may be used so request multiple copies of the defined
+process or threads. If used with the process definition, the requested number
+of operating system processes will be created, each with its own copy of the
+threads and flowops included in the definition. Similarly, if used with a
+thread definition, the requested number of threads will be created for each
+operating system process, each with its own copy of the specified flowops. If
+the `instance` flowop is not included, then a single instance of the process or
+thread is created.
+
+
 Basic process definition:
 
 > ```define process name=<process_name> {
@@ -514,6 +541,12 @@ define process name=filewriter,instances=1
 * `instances`
   Optional. How many instances of this process to spawn.
   Default is 1.
+  the requested number
+  of operating system processes will be created, each with its own copy of the
+  threads and flowops included in the definition.
+  If
+  the `instance` flowop is not included, then a single instance of the
+  process is created.
 
 * nice
   Optional. Increase nice. Default is not to change the nice.
@@ -533,6 +566,10 @@ define process name=filewriter,instances=1
 * `instances = `
   Optional. How many instances of this process to spawn.
   Default is 1.
+  requested number of threads will be created for each
+  operating system process, each with its own copy of the specified flowops. If
+  the `instance` flowop is not included, then a single instance of the
+  thread is created.
 
 * `useism`
   Optional. Use shared memory instead of per-thread memory
@@ -685,11 +722,43 @@ end?]
 * `filesetname = `
   `filename = `
    One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 * `iosize = `
   Mandtory?
 
-...
+* `directio`
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `opennext`
+  The `opennext` attribute is used with I/O flowops to indicate that the flowop
+  should open a different file with each invocation.  XXX there is something
+  funky with this in the code.
 
 **Syntax**
 
@@ -712,6 +781,27 @@ of `filesize` bytes (as defined in fileset).
 
 * `name`
   Name of the flowop
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `opennext`
+  The `opennext` attribute is used with I/O flowops to indicate that the flowop
+  should open a different file with each invocation.  XXX there is something
+  funky with this in the code.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
 
 XXX
 
@@ -744,7 +834,43 @@ sequential location.
 
 * `iters = `
 
-XXX
+* `directio`
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `opennext`
+  The `opennext` attribute is used with I/O flowops to indicate that the flowop
+  should open a different file with each invocation.  XXX there is something
+  funky with this in the code.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 **Syntax**
 
@@ -765,6 +891,39 @@ source file is done.
 
 * `name`
   Mandatory. XXX
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `srcfd = `
+  The `srcfd` attribute specifies the file descriptor to use as a source of
+  `filesize` information when invoking the writewholefile flowop. In the
+  example below the code is emulating a copy file operation, where the file is
+  read in then written out to a new file, which, of course, would end up with the
+  same size as the original.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 **Syntax**
 
@@ -790,6 +949,39 @@ set by the `iosize` attribute.
 
 * `name =`
   Mandatory. XX
+
+* `directio`
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 *Syntax*
 
@@ -818,9 +1010,42 @@ of at most ''iosize'' bytes is done.
 * `name  = `
   Mandatory.
 
+* `directio`
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
 *Syntax*
 
-> flowop appendfilerand name=<name>, filename|fileset=<fname>, iosize=<size>\  [,dsync] [,iters=<count>] [,workingset=<size>] [,fd=<file-desc-number>] [,index=<file-index>]
+> flowop appendfilerand name=<name>, filename|filesetname=<fname>, iosize=<size>\  [,dsync] [,iters=<count>] [,workingset=<size>] [,fd=<file-desc-number>] [,index=<file-index>]
 
 ---
 
@@ -853,6 +1078,43 @@ integrity constraints by setting the `dsync` attribute.
 * `name = `
   Mandatory. Name of the flowop.
 
+* `directio`
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
+**Syntax**
+
+> flowop write name=<name>,filesetname|filename=<fname>,iosize=<size>[,
+
 **Syntax**
 
 > flowop createfile name=<name>,filesetname=<fname>[,fd=<file-desc-number>][,directio][,dsync][,index=<file-index>]
@@ -876,11 +1138,44 @@ integrity constraints by setting the `dsync` attribute.
 * `name = `
    Mandatory. Name of the flowop. Must be unique.
 
+* `directio`
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
+
+* `dsync`
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
 XXX
 
 **Syntax**
 
-> flowop openfile name=<name>,fileset=<fname>[,fd=<file-desc-number>][,directio][,dsync][,index=<file-index>]
+> flowop openfile name=<name>,filesetname=<fname>[,fd=<file-desc-number>][,directio][,dsync][,index=<file-index>]
 
 #### closefile
 
@@ -893,6 +1188,13 @@ on the referenced file.
 
 * `name = `
   Mandatory. Name of the flowop. XXX
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
 
 **Syntax**
 
@@ -908,6 +1210,13 @@ Emulates fsync of a file. The file referenced by the
 
 * `name = `
   Mandatory. Name of the flowop. XXX
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
 
 **Syntax**
 
@@ -939,6 +1248,14 @@ operation on it.
 * `name = `
   Mandatory. Name of the flowop. XXX
 
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
 **Syntax**
 
 > flowop statfile name=<name>,filesetname=<fname>[,fd=file-desc-number][,index=<file-index>]
@@ -955,6 +1272,21 @@ it.
 
 * `name = `
   Mandatory. Name of the flowop. XXX
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 **Syntax**
 
@@ -986,6 +1318,21 @@ it.
 * `name = `
    Mandatory. Name of the flowop. XXX
 
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
 **Syntax**
 
 XXX: Why FD is needed here?..
@@ -1005,6 +1352,23 @@ it.
 * `name = `
    Mandatory. Name of the flowop. XXX
 
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
+
+**Syntax**
+
 > flowop listdir name=<name>,fileset=<fname>[,fd=<directory-desc-number>][,index=<directory-index>]
 
 #### RemoveDir
@@ -1018,6 +1382,21 @@ the `filesetname` attribute, and removes it.
 
 * `name = `
    Mandatory. Name of the flowop. XXX
+
+* `fd = `
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
+
+* `filesetname = `
+  `filename = `
+   One of this attributes is mandatory.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 **Syntax**
 
@@ -1045,6 +1424,10 @@ completion. An `aiowrite` flowop will add an aio to the thread's aio list, an
   `filename = `
    Mandatory. Fileset to pick a file from. If file is not opened yet,
    this flowop will open the file.
+   The `filename` attribute specifies the name of a file. It is used with I/O
+   flowops to specify which particular file to access.  The `filesetname`
+   attribute specifies the name of a fileset. It is used with I/O flowops to
+   specify which particular fileset to access.
 
 * `iosize = `
    I/O size.
@@ -1054,20 +1437,42 @@ completion. An `aiowrite` flowop will add an aio to the thread's aio list, an
    
 * directio
   Optional. Open with DIRECT.
+  Specifies opening the file in direct, rather than buffered, I/O mode.
+  Essentially bypasses filesystem caches, so each I/O request results in an
+  actual I/O to the attached device. Needs to be specified with the flowop that
+  opens the file, which is often openfile, but can be one of the other I/O
+  flowops.
 
 * dsync
   Optional. Open with SYNC.
+  Specifies the use of synchronous writes, which do not complete until the
+  attached device has written the data to non volatile storage. Not only does
+  this disable filesystem write back caching, it also is supposed to prevent
+  device (such as an attached disk drive) from doing write back caching. This
+  attribute needs to be specified with all flowops that might open the file, as
+  the file must be opened as a synchronous file for this attribute to be
+  effective. While openfile is often used for that purpose, any of the other
+  flowops will open a file if it is not already open, so they may need the
+  attribute defined as well.
 
-* iters
+
+* `iters = `
 
 * `opennext`
-
+  The `opennext` attribute is used with I/O flowops to indicate that the flowop
+  should open a different file with each invocation.  XXX there is something
+  funky with this in the code.
 
 * `workingset = `
   Optional. Maximum value of the offset to pick withing the file.
 
 * `fd = `
   Optional. File descriptor to use. Default is 0.
+  The fd parameter to the flowop clause is used to explicitly set the file
+  descriptor on which the file is opened. This is useful where the script is used
+  to emulate an application that has a number of files open on different
+  descriptors or does involved opens/closes using a limited or extended range of
+  descriptors.
 
 **Syntax**
 
@@ -1379,177 +1784,19 @@ determines when to stop.
 
 ## Attributes
 
-The behavior of processes, threads and flowops can be modified by supplying
-them with attributes. Some attributes are required, others are optional and
-have default values which will be used if they are not supplied. Some
-attributes are booleans, that is they are true if supplied and false if not.
-Other attributes take numeric or string values, sometimes with default values
-if a value is not supplied. The supplied values may either be a constant string
-or integer, as appropriate, or may be a string or integer variable which has
-had a value assigned to it by a ''set'' command. For example, directing a
-fileset to pre allocate 100% of its files can be done by any of the following:
-
-> define fileset name=foo, prealloc
-
-> define fileset name=foo, prealloc=100
-
-> set $preallocpercent = 100
-> define fileset name=foo, prealloc=$preallocpercent
-
-In this section, ''<intval>'' will be used to designate either an integer or an
-integer variable, wile ''<strval>'' will be used to designate either a string
-or a string variable.
-
-### cached
-
-When specified, this attribute prevents the filesystem caches from being
-flushed after file or fileset creation or reuse. If not specified, filebench
-will attempt to flush filesystem caches so as to prevent a workload's I/Os from
-running completely out of filesystem cache.
-
-Note: for ZFS we will still do the 'zpool export/import' (via the 'fs_flush'
-script to get rid of the cached copy in the ARC) even if "cached" is set to
-true.
-
-> define file | fileset ... ,cached ...
-
-### dirwidth
-
-The ''dirwidth'' attribute of a fileset specifies the average number of entries
-in each directory created as part of the fileset. Filebench also uses this in
-combination with the total number of files in the fileset to calculate the
-required mean depth of the fileset's directory tree. The default is a dirwidth
-of 0, which specifies a single level directory containing all the files of the
-fileset.
-
-> define fileset ... ,dirwidth=<intval>
-
-### dirgamma
-
-The ''dirgamma'' attribute of a fileset specifies the alpha parameter of the
-gamma distribution which will be used to decide whether a given subdirectory
-contains files or additional subdirectories. If the dirgamma attribute is not
-specified, it defaults to 1500. The value can range from 100 to 10000, and the
-corresponds to a gamma of 0.1 to 10.
-
-> define fileset ... ,dirgamma=<intval>
-
-### namelength
-
-The ''namelength'' attribute is not presently supported.
-
-### filesize
-
-The ''filesize'' attribute of a file or fileset specifies the size of file(s)
-that will be created. If a fileset and filegamma has been specified as other
-than 0, the filesize attribute will actually specify the mean file size, with
-the actual size of each file based on the gamma distribution with alpha based
-on the filegamma attribute.
-
-> define file | fileset ... ,filesize=<intval>
-
-### filesizegamma
-
-The ''filesize'' attribute of a fileset specifies the alpha parameter for the
-gamma distribution used to select the sizes of each file created as part of a
-fileset, where the mean file size is specified by the ''filesize'' attribute.
-If the filesizegamma attribute is set to zero, all files will be created with
-''filesize'' number of bytes. This attribute also specifies the mean width of
-each created subdirectory, with the actual width selected from a gamma
-distribution with alpha of dirgamma. If the filesizegamma attribute is not
-specified, it defaults to 1500. The value can range from 100 to 10000, and the
-corresponds to a gamma of 0.1 to 10.
-
-> define fileset ... ,filesizegamma=<intval>
-
-### directio
-
-Specifies opening the file in direct, rather than buffered, I/O mode.
-Essentially bypasses filesystem caches, so each I/O request results in an
-actual I/O to the attached device. Needs to be specified with the flowop that
-opens the file, which is often openfile, but can be one of the other I/O
-flowops.
-
-> flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,directio
-
-### dsync
-
-Specifies the use of synchronous writes, which do not complete until the
-attached device has written the data to non volatile storage. Not only does
-this disable filesystem write back caching, it also is supposed to prevent
-device (such as an attached disk drive) from doing write back caching. This
-attribute needs to be specified with all flowops that might open the file, as
-the file must be opened as a synchronous file for this attribute to be
-effective. While openfile is often used for that purpose, any of the other
-flowops will open a file if it is not already open, so they may need the
-attribute defined as well.
-
-> flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,dsync
-
-### fd
-
-The fd parameter to the flowop clause is used to explicitly set the file descriptor on which the file is opened. This is useful where the script is used to emulate an application that has a number of files open on different descriptors or does involved opens/closes using a limited or extended range of descriptors. In the example, an arbitrary file from the file bigfileset is opened by the first flowop, and assigned file descriptor 1. The read flowop which follows also references file descriptor 1, so it will read whichever file was opened by the first flowop. Finally, the closefile flowop will close the file referenced by file descriptor 1.
-
-> thread name=filereaderthread,memsize=10m,instances=$nthreads
->  {
->    flowop openfile name=openfile,filesetname=bigfileset,fd=1
->    flowop read name=readfile1,fd=1
->    flowop closefile name=closefile,fd=1
->  }
-
-> flowop read | aiowrite | openfile | write | writewholefile | appendfile | appendfilerand ... ,fd=<integer>
-
-### srcfd
-
-The ''srcfd'' attribute specifies the file descriptor to use as a source of ''filesize'' information when invoking the writewholefile flowop. In the example below the code is emulating a copy file operation, where the file is read in then written out to a new file, which, of course, would end up with the same size as the original.
-
-> thread name=filereaderthread,memsize=10m,instances=$nthreads
->  {
->    flowop openfile name=openfile1,filesetname=bigfileset,fd=1
->    flowop readwholefile name=readfile1,fd=1
->    flowop createfile name=createfile2,filesetname=destfiles,fd=2
->    flowop writewholefile name=writefile2,filesetname=destfiles,fd=2,srcfd=1
->    flowop closefile name=closefile1,fd=1
->    flowop closefile name=closefile2,fd=2
->  }
-
-> flowop writewholefile ... ,srcfd=<integer>
-
-### opennext
-
-The ''opennext'' attribute is used with I/O flowops to indicate that the flowop should open a different file with each invocation. This attribute only applies to filesets and is meaningless when used with a simple file.
-
-> flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,opennext
-
-### filename
-
-The ''filename'' attribute specifies the name of a file. It is used with I/O flowops to specify which particular file to access.
-
-> flowop read | aiowrite | openfile | write | appendfile | appendfilerand ... ,filename=<strval>
-
-### filesetname
-
-The ''filesetname'' attribute specifies the name of a fileset. It is used with I/O flowops to specify which particular fileset to access.
-
-> flowop read | aiowrite | openfile | write | writewholefile | appendfile | appendfilerand ... ,filesetname=<strval>
-
-### instances
-
-When process and threads are specified using the ''define'' command, the ''instances'' attribute may be used so request multiple copies of the defined process or threads. If used with the process definition, the requested number of operating system processes will be created, each with its own copy of the threads and flowops included in the definition. Similarly, if used with a thread definition, the requested number of threads will be created for each operating system process, each with its own copy of the specified flowops. If the ''instance'' flowop is not included, then a single instance of the process or thread is created.
-
-> define process name=<procname> ... ,instances=<intval>
-
-> threads name=<threadname> ... ,instances=<intval>
-
 ### iosize
 
-The ''iosize'' attribute is used with I/O commands to specify the size of the I/O operations (i.e. disk reads) that they will perform. It defaults to zero if omitted.
+The `iosize` attribute is used with I/O commands to specify the size of the
+I/O operations (i.e. disk reads) that they will perform. It defaults to zero if
+omitted.
 
 > flowop read|aiowrite|openfile|write|appendfile|appendfilerand ... ,iosize=<intval>
 
 ### iters
 
-Individual flowops may be executed multiple times each time they are invoked by setting the ''iters'' attribute to the desired number of executions. If not specified, the flowop will only be executed once each time it is invoked.
+Individual flowops may be executed multiple times each time they are invoked by
+setting the ''iters'' attribute to the desired number of executions. If not
+specified, the flowop will only be executed once each time it is invoked.
 
 > flowop ... ,iters=<intval>
 

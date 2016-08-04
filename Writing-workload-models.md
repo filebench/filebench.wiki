@@ -430,3 +430,66 @@ In the oltp.f workload, counting semaphores are used to limit the rate of execut
 While normally semaphores are thought of as a mechanism to keep a trailing process from overtaking the leading one (for example, a consumer overtaking a producer), the FileBench semaphore flowops also prevent the leading process from getting too far ahead of the trailing process. This is done internally by creating a second operating system semaphore whose count is initialized to the '''highwater''' value and whose post and block operations are swapped, so that '''sempost''' actually does a block operation on the second semaphore, and whose '''semblock''' actually does a post operation. Thus, the '''sempost''' flowop will block the leading process if the semaphore's count becomes smaller than the '''sempost''' value attribute and the '''semblock''' flowop will post its value to the count each time it executes. Since both sempost flowops are configured with values of one, the '''highwater''' setting of 1000 for '''lgwr''' will allow shadow to get 1000 flowop loop iterations ahead of it before blocking, and the '''highwater''' setting of '''2000''' for dbwr will allow shadow to get 2000 flowop loop iterations ahead of it before blocking. Thus, with one set of flowops, the workload language is able to model the normal case that producers can't really get too far ahead of consumers, due to other dependencies or resource constraints.
 
 The two workload models detailed here are typical of those developed for many other workloads. There are other flowops, attributes and commands supported by FileBench that are not included in these two examples, so for a complete specification of the workload modeling language, see the [[FileBench_Workload_Language|Filebench Workload Language]] page. Follow the general approach illustrated by the above example workloads, add and adjust the flowops to suite your application, and you too can create a FileBench model of your favorite workload.
+
+---
+
+The behavior of processes, threads and flowops can be modified by supplying
+them with attributes. Some attributes are required, others are optional and
+have default values which will be used if they are not supplied. Some
+attributes are booleans, that is they are true if supplied and false if not.
+Other attributes take numeric or string values, sometimes with default values
+if a value is not supplied. The supplied values may either be a constant string
+or integer, as appropriate, or may be a string or integer variable which has
+had a value assigned to it by a `set` command. For example, directing a
+fileset to pre-allocate 100% of its files can be done by any of the following:
+
+> define fileset name=foo, prealloc
+
+> define fileset name=foo, prealloc=100
+
+> set $preallocpercent = 100
+> define fileset name=foo, prealloc=$preallocpercent
+
+---
+
+### fd
+
+The fd parameter to the flowop clause is used to explicitly set the file
+descriptor on which the file is opened. This is useful where the script is used
+to emulate an application that has a number of files open on different
+descriptors or does involved opens/closes using a limited or extended range of
+descriptors. In the example, an arbitrary file from the file bigfileset is
+opened by the first flowop, and assigned file descriptor 1. The read flowop
+which follows also references file descriptor 1, so it will read whichever file
+was opened by the first flowop. Finally, the closefile flowop will close the
+file referenced by file descriptor 1.
+
+> thread name=filereaderthread,memsize=10m,instances=$nthreads
+>  {
+>    flowop openfile name=openfile,filesetname=bigfileset,fd=1
+>    flowop read name=readfile1,fd=1
+>    flowop closefile name=closefile,fd=1
+>  }
+
+> flowop read | aiowrite | openfile | write | writewholefile | appendfile | appendfilerand ... ,fd=<integer>
+
+---
+
+The ''srcfd'' attribute specifies the file descriptor to use as a source of
+''filesize'' information when invoking the writewholefile flowop. In the
+example below the code is emulating a copy file operation, where the file is
+read in then written out to a new file, which, of course, would end up with the
+same size as the original.
+
+> thread name=filereaderthread,memsize=10m,instances=$nthreads
+>  {
+>    flowop openfile name=openfile1,filesetname=bigfileset,fd=1
+>    flowop readwholefile name=readfile1,fd=1
+>    flowop createfile name=createfile2,filesetname=destfiles,fd=2
+>    flowop writewholefile name=writefile2,filesetname=destfiles,fd=2,srcfd=1
+>    flowop closefile name=closefile1,fd=1
+>    flowop closefile name=closefile2,fd=2
+>  }
+
+> flowop writewholefile ... ,srcfd=<integer>
+
