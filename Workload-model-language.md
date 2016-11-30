@@ -189,19 +189,16 @@ $varname value on the rest of the line to it.
 
 A workload model can make use of variables, known as ''vars''
 from within the model. Vars can be user defined, Filebench
-internally defined items, or externally defined environment
-variables. All vars are identified by a string preceded by a
+internally defined items. All vars are identified by a string preceded by a
 dollar sign "$". User defined vars can be created and assigned
 either integer or string values using the ''set'' command.
 Internal vars can be accessed by specifying the appropriate name
-enclosed in braces, while environment vars can be accessed by
-specifying the appropriate name enclosed in parentencies.
+enclosed in braces.
 
 > $user_defined_varname
 
 > ${stats | rate | date  |scriptname | hostname}
 
-> $(environment_varname)
 
 Variables can be used to set attributes for files, filesets,
 processes, threads, and flowops. Each var can hold either a
