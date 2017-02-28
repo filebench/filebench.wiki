@@ -2,22 +2,21 @@ This page lists scientific and other publications that used Filebench to evaluat
 
 ## 2017
 
-* Shiqin Yan, Huaicheng Li, Mingzhe Hao, and Michael Hao Tong, Swaminathan Sundararaman, Andrew A. Chien and Haryadi S. Gunawi. "Tiny-Tail Flash: Near-Perfect Elimination of Garbage Collection Tail Latencies in NAND SSDs".  In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
-
+* Tiny-Tail Flash: Near-Perfect Elimination of Garbage Collection Tail Latencies in NAND SSDs. Shiqin Yan, Huaicheng Li, Mingzhe Hao, and Michael Hao Tong, Swaminathan Sundararaman, Andrew A. Chien and Haryadi S. Gunawi. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
 
 ## 2016
 
-* Tarasov, Vasily, Erez Zadok, Spencer Shepler. "Filebench: A Flexible Framework for File System Benchmarking." ;login:, no. 1  (2016): 6-12.
+* Filebench: A Flexible Framework for File System Benchmarking. Vasily Tarasov, Erez Zadok, Spencer Shepler. ;login:, no. 1  (2016): 6-12.
 
-* Santana, Ricardo, Raju Rangaswami, Vasily Tarasov, and Dean Hildebrand. "A fast and slippery slope for file systems." ACM SIGOPS Operating Systems Review 49, no. 2 (2016): 27-34.
+*  A fast and slippery slope for file systems. Ricardo Santana, Raju Rangaswami, Vasily Tarasov, and Dean Hildebrand. ACM SIGOPS Operating Systems Review 49, no. 2 (2016): 27-34.
 
-* Mandal, Sonam, Geoff Kuenning, Dongju Ok, Varun Shastry, Philip Shilane, Sun Zhen, Vasily Tarasov, and Erez Zadok. "Using hints to improve inline block-layer deduplication." In 14th USENIX Conference on File and Storage Technologies (FAST 16), pp. 315-322. 2016.
+* Using hints to improve inline block-layer deduplication. Sonam Mandal, Geoff Kuenning, Dongju Ok, Varun Shastry, Philip Shilane, Sun Zhen, Vasily Tarasov, and Erez Zadok.  In 14th USENIX Conference on File and Storage Technologies (FAST 16), 2016.
 
-* Lee, Eunji, Hyokyung Bahn, Minseong Jeong, Sunghwan Kim, Jesung Yeon, Seunghoon Yoo, Sam H. Noh, and Kang G. Shin. "Reducing Journaling Harm on Virtualized I/O Systems." In Proceedings of the 9th ACM International on Systems and Storage Conference, p. 15. ACM, 2016.
+* Reducing Journaling Harm on Virtualized I/O Systems. Eunji Lee, Hyokyung Bahn, Minseong Jeong, Sunghwan Kim, Jesung Yeon, Seunghoon Yoo, Sam H. Noh, and Kang G. Shin. In 9th ACM International on Systems and Storage Conference (SYSTOR 16), 2016.
 
 ## 2015
 
-* Hatzieleftheriou, Andromachi, and Stergios Anastasiadis. "Host-side filesystem journaling for durable shared storage." In 13th USENIX Conference on File and Storage Technologies (FAST 15), pp. 59-66. 2015.
+* Host-side filesystem journaling for durable shared storage. Andromachi Hatzieleftheriou and Stergios Anastasiadis. In 13th USENIX Conference on File and Storage Technologies (FAST 15), 2015.
 
 ## 2014
 
@@ -27,6 +26,6 @@ This page lists scientific and other publications that used Filebench to evaluat
 
 ## 2011
 
-* Liu, Chenguang, Jianzhong Huang, Qiang Cao, Shenggang Wan, and Changsheng Xie. "Evaluating energy and performance for server-class hardware configurations." In Networking, Architecture and Storage (NAS), 2011 6th IEEE International Conference on, pp. 339-347. IEEE, 2011.
+* Evaluating energy and performance for server-class hardware configurations. Chenguang Liu, Jianzhong Huang, Qiang Cao, Shenggang Wan, and Changsheng Xie. In 6th IEEE International Conference on Networking, Architecture and Storage (NAS), 2011.
 
-* Tarasov, Vasily, Saumitra Bhanage, Erez Zadok, and Margo Seltzer. "Benchmarking File System Benchmarking: It* IS* Rocket Science." In HotOS. 2011.
+* Benchmarking File System Benchmarking: It* IS* Rocket Science. Vasily Tarasov, Saumitra Bhanage, Erez Zadok, and Margo Seltzer. In 13th USENIX Workshop on Hot Topics in Operating Systems (HotOS 2011), 2011.
