@@ -4,6 +4,21 @@ This page lists scientific and other publications that used Filebench to evaluat
 
 * Tiny-Tail Flash: Near-Perfect Elimination of Garbage Collection Tail Latencies in NAND SSDs. Shiqin Yan, Huaicheng Li, Mingzhe Hao, and Michael Hao Tong, Swaminathan Sundararaman, Andrew A. Chien and Haryadi S. Gunawi. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
 
+* To FUSE or Not to FUSE: Performance of User-Space File Systems. Bharath Kumar Reddy Vangoor, Vasily Tarasov, Erez Zadok. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+*  Evolving Ext4 for Shingled Disks. Abutalib Aghayev, Theodore Ts’o, Garth Gibson, Peter Desnoyers. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+* Application Crash Consistency and Performance with CCFS. Thanumalayan Sankaranarayana Pillai, Ramnatthan Alagappan, Lanyue Lu, Vijay Chidambaram, Andrea C. Arpaci-Dusseau, Remzi H. Arpaci-Dusseau. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+* SHRD: Improving Spatial Locality in Flash Storage Accesses by Sequentializing in Host and Randomizing in Device.
+Hyukjoong Kim, Dongkun Shin, Yun Ho Jeong, Kyung Ho Kim. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+*  vNFS: Maximizing NFS Performance with Compounds and Vectorized I/O. Ming Chen, Dean Hildebrand, Henry Nelson, Jasmit Saluja, Ashok Sankar Harihara Subramony, and Erez Zadok. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+*  On the Accuracy and Scalability of Intensive I/O Workload Replay. Alireza Haghdoost, Weiping He, Jerry Fredin, David H.C. Du. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+* On the Performance Variation in Modern Storage Stacks. Zhen Cao, Vasily Tarasov, Hari Prasath Raman, Dean Hildebrand, Erez Zadok. In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
 ## 2016
 
 * Filebench: A Flexible Framework for File System Benchmarking. Vasily Tarasov, Erez Zadok, Spencer Shepler. ;login:, no. 1  (2016): 6-12.
