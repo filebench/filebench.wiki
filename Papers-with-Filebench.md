@@ -1,5 +1,10 @@
 This page lists scientific and other publications that used Filebench to evaluate storage solutions. Grouped by year, used Chicago citation style.
 
+## 2017
+
+* Shiqin Yan, Huaicheng Li, Mingzhe Hao, and Michael Hao Tong, Swaminathan Sundararaman, Andrew A. Chien and Haryadi S. Gunawi. "Tiny-Tail Flash: Near-Perfect Elimination of Garbage Collection Tail Latencies in NAND SSDs".  In 15th USENIX Conference on File and Storage Technologies (FAST 17), 2017.
+
+
 ## 2016
 
 * Tarasov, Vasily, Erez Zadok, Spencer Shepler. "Filebench: A Flexible Framework for File System Benchmarking." ;login:, no. 1  (2016): 6-12.
