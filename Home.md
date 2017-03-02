@@ -27,7 +27,7 @@ First step is to create the description of the workload (so called workload pers
 ```
 
 Four main entities in Filebench are _filesets_, _processes_ consisting of _threads_, and _flowops_.
-In the first line we define a fileset containing 10,000 files of 16KiB size each in /tmp directory. Filebench is instructed to precreate all files in the fileset before executing the actual workload.
+In the first line we define a fileset containing 10,000 files of 16KiB size each in /tmp directory. Filebench is instructed to _prealloc_ate all files in the fileset before executing the actual workload.
 
 In the third and fourth lines we define two identical processes each consisting of three identical threads. Every thread in Filebench repeats flowops (operations) defined in it in a loop. Lines 05-07 describe the flowops that constitute the threads: open a file in "testF" fileset, read the file  completely, and close it. Finally, in the 11th line we indicate to run the workload for 60 seconds.
 
