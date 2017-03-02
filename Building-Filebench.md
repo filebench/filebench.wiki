@@ -1,6 +1,6 @@
 There are two ways to  build Filebench:
 
-1. From a release tarballs
+1. From a release tarball
 2. From the cloned git repository
 
 ## Building Filebench from a release tarball
