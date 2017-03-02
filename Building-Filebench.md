@@ -14,9 +14,13 @@ Download the latest release tarball from the release [page](https://github.com/f
 
 2. Generate autotools scripts. Make sure `libtoolize` and `automake` tools are installed and then run the following commands:
 > $ libtoolize
+
 > $ aclocal
+
 > $ autoheader
+
 > $ automake --add-missing
+
 > $ autoconf
 
 3. Make sure `bison` and `lex` are available in your system. Then,  run traditional `configure`, `make`, and `sudo make install` commands.
