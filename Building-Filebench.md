@@ -1,9 +1,24 @@
-One can build Filebench in two ways: 1) from a release tarballs and 2) from the cloned git repository.
+There are two ways to  build Filebench:
+
+1. From a release tarballs
+2. From the cloned git repository
 
 ## Building Filebench from a release tarball
 
-Download the latest release tarball from the release [page](https://github.com/filebench/filebench/releases), unpack it, and then run traditional `configure`, `make`, and `sudo make install commands`.
+Download the latest release tarball from the release [page](https://github.com/filebench/filebench/releases), unpack it, and then run traditional `configure`, `make`, and `sudo make install` commands.
 
 ## Building Filebench from Git repo
 
-TODO
+1. Clone Filebench git repository:
+
+`git clone https://github.com/filebench/filebench.git`
+
+2. Generate autotools scripts. Make sure you have libtoolize and automake tools installed and then run the following commands:
+
+> $ libtoolize
+> $ aclocal
+> $ autoheader
+> $ automake --add-missing
+> $ autoconf
+
+2. Make sure `bison` and `lex` are available in your system. Then,  run traditional `configure`, `make`, and `sudo make install` commands.
