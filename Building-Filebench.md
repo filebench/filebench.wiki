@@ -7,7 +7,7 @@ There are two ways to  build Filebench:
 
 Download the latest release tarball from the release [page](https://github.com/filebench/filebench/releases), unpack it, and then run traditional `configure`, `make`, and `sudo make install` commands.
 
-## Building Filebench from Git repo
+## Building Filebench from the Git repository
 
 1. Clone Filebench git repository:
 
