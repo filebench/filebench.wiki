@@ -11,7 +11,7 @@ Download the latest release tarball from the release [page](https://github.com/f
 
 1. Clone Filebench git repository:
 
-`git clone https://github.com/filebench/filebench.git`
+> git clone https://github.com/filebench/filebench.git
 
 2. Generate autotools scripts. Make sure you have libtoolize and automake tools installed and then run the following commands:
 
@@ -21,4 +21,4 @@ Download the latest release tarball from the release [page](https://github.com/f
 > $ automake --add-missing
 > $ autoconf
 
-2. Make sure `bison` and `lex` are available in your system. Then,  run traditional `configure`, `make`, and `sudo make install` commands.
+3. Make sure `bison` and `lex` are available in your system. Then,  run traditional `configure`, `make`, and `sudo make install` commands.
