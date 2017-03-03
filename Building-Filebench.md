@@ -12,7 +12,7 @@ Download the latest release tarball from the release [page](https://github.com/f
 1. Clone Filebench git repository:
 > git clone https://github.com/filebench/filebench.git
 
-2. Generate autotools scripts. Make sure `libtoolize` and `automake` tools are installed and then run the following commands:
+2. Make sure `automake`, `autoconf`, and `libtool` are installed in your system and then run the following commands:
 > $ libtoolize
 >
 > $ aclocal
