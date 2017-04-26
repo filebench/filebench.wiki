@@ -81,6 +81,17 @@ Thought there were 50 threads defined in File-server workload (and therefore 50 
 5. Average latency of per flowop execution. Computed by the rolled-up total flowop execution time `fs_total_lat` (rolled-up) divided by the total number of flowop executions (`fs_count`)
 6. The numbers in the bracket show the minimum and maximum latencies for this flowop (across all instances).
 
+Last thing to understand is IO Summary line. 916,927 is the sum of all *IO* and *AIO* flowop executions. (In this example, all flowops except `finish` are of IO category). 1672.077 is computed by deviding all *IO* and *AIO* executions (916,927) by the duration of the run (548 seconds). `152/304 rd/wr` is the number of `READ` and `WRITE` marked operations of *IO* and *AIO* type (`fs_rcount and `fs_wcunt`), divided by the total duration time.  In this case, only `readfile1` is a `READ` marked IO operations (152 = 83,357 / 548) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked IO operations: (304 = (83,357 + 83,357) / 548). `39.3mb/sec` is computed by the total number of bytes read or written (`fs_bytes`) for IO and AIO operations.
+
+Finally, the last number - 109.934ms/op - is computed by dividing the total latency of *all* operations by the number of reads (`fs_rcount`) plius writes (`fs_wcount`). E.g., in this case the total latency is the sum of all individual latencies devided multiplied by the operations: 
+
+```
+0.000+1.296+9.052+0.004+205.664+1.411+0.002+28.594+4.113+0.004+0.224+76.439 = 36.803
+326.803×83357 = 27241317.671
+27241317.671÷(3×83357) = 108.934333333
+```
+_**This seems to be a clear bug, as we take *all* operations total latency but only divide by the number of data operations (that do reads and writes).**_
+
 ---
 
 ### Scratch Area
