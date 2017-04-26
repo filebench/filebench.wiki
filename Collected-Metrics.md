@@ -1,6 +1,6 @@
-On this page we describe what performance metrics Filebench collects and how does it do it.
+This page describes what performance metrics does Filebench collect and how.
 
-During the benchmark execution every flowop defined in Filebench personality file has one several running instances: one per thread. E.g, in the following workload:
+During the benchmark execution every flowop defined in Filebench personality file has one or several running instances: one per thread. E.g., in the following workload:
 
 ```
 01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
@@ -18,26 +18,37 @@ During the benchmark execution every flowop defined in Filebench personality fil
 
 each of `openOP`, `readOP`, and `closeOP` flowops will have six *running instances* (2 processes * 3 threads = 6 threads in total).
 
-Second, every flowop instance has a type (e.g, `read`, `readwholefile`, `write`, `writewholefile`, `create`, etc.). 
-Filebench classifies flowop types (and corresponding flowop instances) in several categories:
+Every flowop instance has a type (e.g, `read`, `readwholefile`, `write`, `writewholefile`, `create`, etc.). 
+Filebench further classifies flowop types (and corresponding flowop instances) in several categories:
 
-* I/O: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`, 
-* Async I/O: `aiowrite`, `aiowait`
-* Sync event: `block`, `wakeup`, `semblock`, `sempost`
-* Composite: \XXX: link to composite flowops description)
-* Other: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`
+* **I/O**: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`.
+* **Async I/O**: `aiowrite`, `aiowait`;
+* **Events**: `block`, `wakeup`, `semblock`, `sempost`;
+* **Composite**: XXX: link to the composite flowops description;
+* **Other**: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`;
 
-In addition, every flowop type can have a number of attributes. For, this discussion only `READ` and `WRITE` attributes  are relevant. `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute while `read` and `readwholefile` are marked with `READ` attribute. Other flowops do not have these attributes set.
+In addition, a flowop instance can have a number of attributes attached. For this discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
 
-Third, Filebench collects elementary metrics for **every** running flowop instance. The following per-flowop-instance elementary metrics are collected (struct flowstats):
+Filebench collects elementary metrics for **every** running flowop instance. The following per-flowop-instance  metrics are collected (`struct flowstats`):
 
-* the number of executions (fs_count)
-* the number of read executions (fs_rcount) - increases only for `READ` marked flowops.
-* the number of write executions (fs_wcount) - increases only for `WRITE` marked flowops.
-* the number of bytes read or written (fs_bytes)
-* 
+* the number of times the flowop was executed (`fs_count`);
+* the number of reads (`fs_rcount`) - increases by one per execution only for `READ`-marked flowops;
+* the number of writes (fs_wcount) - increases  by one  per execution only for `WRITE`-marked flowops;
+
+* the number of bytes read or written (`fs_bytes`);
+* the number of bytes read (`fs_rbytes`);
+* the number of bytes written (`fs_wbytes`);
+
+* total cummulative time the flowop was executed in nanoseconds (`fs_total_lat`)
+* maximum latency of the flowop instance (`fs_maxlat`)
+* minimum latency of the flowop instance (`fs_minlat`)
+* distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N > 0, Nth bucket covers [2^(N-1); 2^N] latency
+
+
+
 
 
 === Scratch Area ===
 * Describe controlstats and per-thread stats as well.
 * `createfile` does not write to a file, so not marked with `WRITE` attribute
+* explain synchronization steps
