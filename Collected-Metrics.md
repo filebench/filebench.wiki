@@ -39,17 +39,47 @@ Filebench collects elementary metrics for **every** running flowop instance. The
 * the number of bytes read (`fs_rbytes`);
 * the number of bytes written (`fs_wbytes`);
 
-* total cumulative time the flowop was executed in nanoseconds (`fs_total_lat`)
-* maximum latency of the flowop instance (`fs_maxlat`)
-* minimum latency of the flowop instance (`fs_minlat`)
-* distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N > 0, Nth bucket covers [2^(N-1); 2^N] latency
+* total cumulative time the flowop was executed in nanoseconds (`fs_total_lat`). The time is recorded before every flowop execution and then immediately after it is completed. The difference is added to `fs_total_lat`.
+* maximum latency of the flowop instance (`fs_maxlat`);
+* minimum latency of the flowop instance (`fs_minlat`);
+* distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N > 0, Nth bucket covers [2^(N-1); 2^N] latency;
 
 Depending on which command was used to start the workload (`run <runtime>`, `psrun <period> <runtime>`, or `psrun -<period> <runtime>) the output and collection varies. Let's first consider the situation when `run <runtime>` command is used. In this case all above metrics are collected thought the whole run (never reset) and printed only once at the end of the run.
 
-Here is an example output: 
+Here is an example output for Fileserver workload:
+
+```
+define process name=filereader,instances=1
+{
+  thread name=filereaderthread,memsize=10m,instances=$nthreads
+  {
+    flowop createfile name=createfile1,filesetname=bigfileset,fd=1
+    flowop writewholefile name=wrtfile1,srcfd=1,fd=1,iosize=$iosize
+    flowop closefile name=closefile1,fd=1
+    flowop openfile name=openfile1,filesetname=bigfileset,fd=1
+    flowop appendfilerand name=appendfilerand1,iosize=$meanappendsize,fd=1
+    flowop closefile name=closefile2,fd=1
+    flowop openfile name=openfile2,filesetname=bigfileset,fd=1
+    flowop readwholefile name=readfile1,fd=1,iosize=$iosize
+    flowop closefile name=closefile3,fd=1
+    flowop deletefile name=deletefile1,filesetname=bigfileset
+    flowop statfile name=statfile1,filesetname=bigfileset
+  }
+}
+
+run 60
+```
 
 [[images/output-example.png]]
 
+Thought there were 50 threads defined in File-server workload (and therefore 50 flowop instances for every flowop in workload definition) Filenbench rolled up all statistics into per-flowop counters. Filebench does it by summing up statistics across all instances of the corresponding flowop. E.g., the second column shows the total number of executions of all instances of any given flowop. E.g., `readfile1` was executed 83,357 times in total, across *all* flowop instances (i.e., all flowops). Here is the description of all columns:
+
+1. Flowop name
+2. Total number of executions of this flowop (rolled-up `fs_count`)
+3. Flowops per second computed by dividing the total execution count for a flowop `fs_count` by the duration of the whole benchmark.
+4. Megabytes per second done by flowop, computed by deviding the total bytes count `fs_bytes`by the duration of the whole benchmark
+5. Average latency of per flowop execution. Computed by the rolled-up total flowop execution time `fs_total_lat` (rolled-up) divided by the total number of flowop executions (`fs_count`)
+6. The numbers in the bracket show the minimum and maximum latencies for this flowop (across all instances).
 
 ---
 
