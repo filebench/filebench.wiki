@@ -46,9 +46,9 @@ Filebench collects elementary metrics for **every** running flowop instance. The
 
 Depending on which command was used to start the workload (`run <runtime>`, `psrun <period> <runtime>`, or `psrun -<period> <runtime>) the output and collection varies. Let's first consider the situation when `run <runtime>` command is used. In this case all above metrics are collected thought the whole run (never reset) and printed only once at the end of the run.
 
-Here is an example output:
+Here is an example output: 
 
-
+[[images/output-example.png]]
 
 
 ---
