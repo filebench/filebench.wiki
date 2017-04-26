@@ -39,16 +39,21 @@ Filebench collects elementary metrics for **every** running flowop instance. The
 * the number of bytes read (`fs_rbytes`);
 * the number of bytes written (`fs_wbytes`);
 
-* total cummulative time the flowop was executed in nanoseconds (`fs_total_lat`)
+* total cumulative time the flowop was executed in nanoseconds (`fs_total_lat`)
 * maximum latency of the flowop instance (`fs_maxlat`)
 * minimum latency of the flowop instance (`fs_minlat`)
 * distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N > 0, Nth bucket covers [2^(N-1); 2^N] latency
 
+Depending on which command was used to start the workload (`run <runtime>`, `psrun <period> <runtime>`, or `psrun -<period> <runtime>) the output and collection varies. Let's first consider the situation when `run <runtime>` command is used. In this case all above metrics are collected thought the whole run (never reset) and printed only once at the end of the run.
+
+Here is an example output:
 
 
 
 
-=== Scratch Area ===
+---
+
+### Scratch Area
 * Describe controlstats and per-thread stats as well.
 * `createfile` does not write to a file, so not marked with `WRITE` attribute
 * explain synchronization steps
