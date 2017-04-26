@@ -29,11 +29,15 @@ Filebench classifies flowop types (and corresponding flowop instances) in severa
 
 In addition, every flowop type can have a number of attributes. For, this discussion only `READ` and `WRITE` attributes  are relevant. `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute while `read` and `readwholefile` are marked with `READ` attribute. Other flowops do not have these attributes set.
 
-Third, Filebench collects elementary metrics for **every** running flowop instance. The following per-instance elementary metrics are collected:
+Third, Filebench collects elementary metrics for **every** running flowop instance. The following per-flowop-instance elementary metrics are collected (struct flowstats):
 
 * the number of executions (fs_count)
-* the number of read executions (fs_rcount) - increases only for read
-* the number of write executions (fs_wcount)
+* the number of read executions (fs_rcount) - increases only for `READ` marked flowops.
+* the number of write executions (fs_wcount) - increases only for `WRITE` marked flowops.
 * the number of bytes read or written (fs_bytes)
 * 
-* 
+
+
+=== Scratch Area ===
+* Describe controlstats and per-thread stats as well.
+* `createfile` does not write to a file, so not marked with `WRITE` attribute
