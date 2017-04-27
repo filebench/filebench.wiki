@@ -1,6 +1,6 @@
 This page describes what performance metrics does Filebench collect and how.
 
-During the benchmark execution every flowop defined in Filebench personality file has one or several running instances: one per thread. E.g., in the following workload:
+During the benchmark's execution every flowop defined in Filebench personality file has one or usually more than one **running instances**: one per thread. For instance, in the following workload:
 
 ```
 01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
@@ -16,18 +16,18 @@ During the benchmark execution every flowop defined in Filebench personality fil
 11  run 60
 ```
 
-each of `openOP`, `readOP`, and `closeOP` flowops will have six *running instances* (2 processes * 3 threads = 6 threads in total).
+each of `openOP`, `readOP`, and `closeOP` flowops will have six running instances: 2 processes * 3 threads = 6 threads.
 
-Every flowop instance has a type (e.g, `read`, `readwholefile`, `write`, `writewholefile`, `create`, etc.). 
-Filebench further classifies flowop types (and corresponding flowop instances) in several categories:
+Every flowop instance has a type (`openfile`, `readwholefile`, and `closefile` in the listing above). 
+Filebench further classifies flowop types (and corresponding flowop instances) into several categories:
 
-* **I/O**: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`.
-* **Async I/O**: `aiowrite`, `aiowait`;
-* **Events**: `block`, `wakeup`, `semblock`, `sempost`;
-* **Composite**: XXX: link to the composite flowops description;
-* **Other**: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`;
+* **I/O category**: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`;
+* **Async I/O category**: `aiowrite`, `aiowait`;
+* **Events category**: `block`, `wakeup`, `semblock`, `sempost`;
+* **Composite category**: (XXX: link to the composite flowops description);
+* **Other category**: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`;
 
-In addition, a flowop instance can have a number of attributes attached. For this discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
+In addition, a flowop instance can have a number of attributes assigned. For the metrics discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
 
 Filebench collects elementary metrics for **every** running flowop instance. The following per-flowop-instance  metrics are collected (`struct flowstats`):
 
