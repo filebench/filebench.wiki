@@ -29,20 +29,20 @@ Filebench further classifies flowop types (and corresponding flowop instances) i
 
 In addition, a flowop instance can have a number of attributes assigned. For the metrics discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
 
-Filebench collects elementary metrics for **every** running flowop instance. The following per-flowop-instance  metrics are collected (`struct flowstats`):
+While running, Filebench collects metrics for **every** running flowop instance. This is done to avoid situation when multiple threads update the same metric and therefore would require locking. The following per-flowop-instance  metrics are collected (in `struct flowstats`):
 
 * the number of times the flowop was executed (`fs_count`);
-* the number of reads (`fs_rcount`) - increases by one per execution only for `READ`-marked flowops;
-* the number of writes (fs_wcount) - increases  by one  per execution only for `WRITE`-marked flowops;
+* the number of read executions (`fs_rcount`). Increases by one per execution for `READ`-marked flowops only;
+* the number of write executions (`fs_wcount`). Increases  by one per execution for `WRITE`-marked flowops only;
 
 * the number of bytes read or written (`fs_bytes`);
-* the number of bytes read (`fs_rbytes`);
-* the number of bytes written (`fs_wbytes`);
+* the number of bytes read (`fs_rbytes`). Increases only for `READ`-marked flowops;
+* the number of bytes written (`fs_wbytes`). Increases only for `WRITE`-marked flowops;
 
-* total cumulative time the flowop was executed in nanoseconds (`fs_total_lat`). The time is recorded before every flowop execution and then immediately after it is completed. The difference is added to `fs_total_lat`.
+* the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric.
 * maximum latency of the flowop instance (`fs_maxlat`);
 * minimum latency of the flowop instance (`fs_minlat`);
-* distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N > 0, Nth bucket covers [2^(N-1); 2^N] latency;
+* distribution of latencies in 64 buckets (0-62) (`fs_distribution`). For N greater than 0, Nth bucket covers [2^(N-1); 2^N) nanosecond latency. Zeroth bucket collects latencies smaller than 1 nanosecond. 63rd latency collects all latencies greater than or equal to 2^62 ns (XXX: seems like an overkill)
 
 Depending on which command was used to start the workload (`run <runtime>`, `psrun <period> <runtime>`, or `psrun -<period> <runtime>) the output and collection varies. Let's first consider the situation when `run <runtime>` command is used. In this case all above metrics are collected thought the whole run (never reset) and printed only once at the end of the run.
 
