@@ -94,7 +94,7 @@ Last thing to understand is IO Summary line. 916,927 is the sum of all *IO* and 
 Finally, the last number - 109.934ms/op - is computed by dividing the total latency of *all* operations by the number of reads (`fs_rcount`) plius writes (`fs_wcount`). E.g., in this case the total latency is the sum of all individual latencies devided multiplied by the operations: 
 
 ```
-0.000+1.296+9.052+0.004+205.664+1.411+0.002+28.594+4.113+0.004+0.224+76.439 = 36.803
+0.000+1.296+9.052+0.004+205.664+1.411+0.002+28.594+4.113+0.004+0.224+76.439 = 326.803
 326.803×83357 = 27241317.671
 27241317.671÷(3×83357) = 108.934333333
 ```
