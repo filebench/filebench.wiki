@@ -44,17 +44,15 @@ While running, Filebench collects several metrics for **every** running flowop i
 * minimum latency of the flowop instance (`fs_minlat`);
 * distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N greater than 0 and less than 63, Nth bucket covers [2^(N-1); 2^N) nanosecond latencies. Zeroth bucket collects latencies smaller than 1 nanosecond. 63rd latency collects all latencies greater than or equal to 2^62 nanoseconds (XXX: seems like an overkill).
 
-Filebench workload generation can be started by several variation of the `run command`:
+Filebench workload generation can be initiated by three flavors of the `run` command:
 
-1. `run [runtime]` - run workload for `runtime` seconds. If `runtime` is not specified and Filebench run in timeout mode (XXX add link to the modes), then runtime is set to 60 seconds. Performance metrics will be printed only once in the end of the execution.
+1. `run [runtime]` - run workload for `runtime` seconds. If `runtime` is not specified and Filebench runs in the timeout mode (XXX add link to the modes), then the `runtime` is set to 60 seconds. Performance metrics will be printed only once in the end of the execution.
 
-2. `psrun [period] [runtime]` - run workload for `runtime` seconds and print metrics every [period] seconds. The metrics are not reset during the run and therefore accumulate over time.
+2. `psrun [period] [runtime]` - run workload for `runtime` seconds and print metrics every `[period]` seconds. The metrics are not reset during the run and therefore accumulate over time.
 
-3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and *reset* and every [period] seconds. Therefore, printed metrics represent only the number for the last period seconds.
+3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset**  every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-the output and collection varies. Let's first consider the situation when `run <runtime>` command is used. In this case all above metrics are collected thought the whole run (never reset) and printed only once at the end of the run.
-
-Here is an example output for Fileserver workload:
+Let's first consider the situation when the `run [runtime]` command is used. In this case, all above metrics are collected throughout the whole run (never reset) and printed only once at the end of the run. Here is an example output for File-server workload:
 
 ```
 define process name=filereader,instances=1
