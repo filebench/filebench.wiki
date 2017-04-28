@@ -15,13 +15,13 @@ During the benchmark's execution every flowop defined in Filebench personality f
 each of the `openOP`, `readOP`, and `closeOP` flowops will have six running instances - 2 processes multiplied by 3 threads.
 
 Every flowop instance has a **type** (e.g., `openfile`, `readwholefile`, and `closefile` in the listing above). 
-Filebench further classifies flowop types (and corresponding flowop instances) into several categories:
+Filebench further classifies flowop types (and corresponding flowop instances) into several **categories**:
 
-* **I/O category**: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`;
-* **Async I/O category**: `aiowrite`, `aiowait`;
-* **Events category**: `block`, `wakeup`, `semblock`, `sempost`;
-* **Composite category**: (XXX: link to the composite flowops description);
-* **Other category**: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`;
+* **I/O**: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`;
+* **Async I/O**: `aiowrite`, `aiowait`;
+* **Events**: `block`, `wakeup`, `semblock`, `sempost`;
+* **Composite**: (XXX: link to the composite flowops description);
+* **Other**: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`;
 
 In addition, a flowop instance can have a number of attributes assigned. For the metrics discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
 
