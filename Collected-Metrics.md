@@ -14,7 +14,7 @@ During the benchmark's execution every flowop defined in Filebench personality f
 
 each of the `openOP`, `readOP`, and `closeOP` flowops will have six running instances - 2 processes multiplied by 3 threads.
 
-Every flowop instance has a type (`openfile`, `readwholefile`, and `closefile` in the listing above). 
+Every flowop instance has a **type** (e.g., `openfile`, `readwholefile`, and `closefile` in the listing above). 
 Filebench further classifies flowop types (and corresponding flowop instances) into several categories:
 
 * **I/O category**: `write`, `read`, `openfile`, `createfile`, `closefile`, `makedir`, `removedir`, `listdir`, `fsync`, `fsyncset`, `statfile`, `readwholefile`, `appendfile`, `appendfilerand`, `deletefile`, `writewholefile`;
