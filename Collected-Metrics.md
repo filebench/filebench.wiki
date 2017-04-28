@@ -3,17 +3,13 @@ This page describes what performance metrics does Filebench collect and how.
 During the benchmark's execution every flowop defined in Filebench personality file has one or more **running instances** - one per thread. For example, in the following workload:
 
 ```
-01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
-02
-03  define process name="readerP",instances=2 {
-04    thread name="readerT",instances=3 {
-05      flowop openfile name="openOP",filesetname="testF"
-06      flowop readwholefile name="readOP",filesetname="testF"
-07      flowop closefile name="closeOP"
-08    }
-09  }
-10
-11  run 60
+01  define process name="readerP",instances=2 {
+02    thread name="readerT",instances=3 {
+03      flowop openfile name="openOP",filesetname="testF"
+04      flowop readwholefile name="readOP",filesetname="testF"
+05      flowop closefile name="closeOP"
+06    }
+07  }
 ```
 
 each of `openOP`, `readOP`, and `closeOP` flowops will have six running instances: 2 processes * 3 threads = 6 threads.
