@@ -42,13 +42,13 @@ While running, Filebench collects several metrics for **every** running flowop i
 
 Filebench workload generation can be initiated by three flavors of the `run` command:
 
-1. `run [runtime]` - run workload for `runtime` seconds. If `runtime` is not specified and Filebench runs in the timeout mode (XXX add link to the modes), then the `runtime` is set to 60 seconds. Performance metrics will be printed only once in the end of the execution.
+1. `run [runtime]` - runs workload for `runtime` seconds. If `runtime` is not specified and Filebench runs in the timeout mode (XXX add link to the modes), then the `runtime` is set to 60 seconds. Performance metrics are printed only once in the end of the execution.
 
-2. `psrun [period] [runtime]` - run workload for `runtime` seconds and print metrics every `[period]` seconds. The metrics are not reset during the run and therefore accumulate over time.
+2. `psrun [period] [runtime]` - runs workload for `runtime` seconds and prints metrics every `[period]` seconds. The metrics are not reset during the run and therefore accumulate over time.
 
-3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset**  every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
+3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-Let's first consider the situation when the `run [runtime]` command is used. In this case, all above metrics are collected throughout the whole run (never reset) and printed only once at the end of the run. Here is an example output for File-server workload:
+Let's first consider the most common situation when the `run [runtime]` command is used. In this case, the above metrics are collected throughout the whole run (and never reset) and printed only once at the end of the run. Here is an example output for File-server workload:
 
 ```
 define process name=filereader,instances=1
@@ -100,3 +100,4 @@ _**This seems to be a clear bug, as we take *all* operations total latency but o
 * Describe controlstats and per-thread stats as well.
 * `createfile` does not write to a file, so not marked with `WRITE` attribute
 * explain synchronization steps
+* Some per-flowop-instance counters lik (fs_rcount and fs_wcount) seem to be redundant as flowops can be only READ or WRITE attributed. (Then why not use fs_count). However, there is a reason for that - composite flowops. Need to update this writing after we explain composite flowops (and make sure they work well).
