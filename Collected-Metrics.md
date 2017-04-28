@@ -1,6 +1,6 @@
 This page describes what performance metrics does Filebench collect and how.
 
-During the benchmark's execution every flowop defined in Filebench personality file has one or more **running instances** - one per thread. For instance, in the following workload:
+During the benchmark's execution every flowop defined in Filebench personality file has one or more **running instances** - one per thread. For example, in the following workload:
 
 ```
 01  define fileset name="testF",entries=10000,filesize=16k,prealloc,path="/tmp"
