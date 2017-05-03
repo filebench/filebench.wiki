@@ -25,7 +25,7 @@ Filebench further classifies flowop types (and corresponding flowop instances) i
 
 In addition, a flowop instance can have a number of **attributes** assigned. For this discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
 
-While running, Filebench collects several metrics for **every** running flowop instance. This is done to avoid a situation when multiple threads update the same metric and therefore would require synchronization locking. The following per-flowop-instance  metrics are collected (in `struct flowstats`):
+While running, Filebench collects several metrics for every **running flowop instance**. This is done to avoid a situation when multiple threads update the same metric and therefore would require synchronization locking. The following per-flowop-instance  metrics are collected (in `struct flowstats`):
 
 * the number of times the flowop instance was executed (`fs_count`);
 * the number of read executions (`fs_rcount`). Increases by one per execution for `READ`-marked flowops;
