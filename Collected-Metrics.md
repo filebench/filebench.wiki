@@ -48,7 +48,7 @@ Filebench workload generation can be initiated by three flavors of the `run` com
 
 3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-Let's first consider the most common situation when the `run [runtime]` command is used. In this case, the above metrics are collected throughout the whole run (and never reset) and printed only once at the end of the run. Here is an example output for File-server workload:
+Let's consider the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the File-server workload:
 
 ```
 define process name=filereader,instances=1
