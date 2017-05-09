@@ -48,32 +48,25 @@ Filebench workload generation can be initiated by three flavors of the `run` com
 
 3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the File-server workload:
+Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the [File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f):
 
 ```
-define process name=filereader,instances=1
-{
-  thread name=filereaderthread,memsize=10m,instances=$nthreads
-  {
-    flowop createfile name=createfile1,filesetname=bigfileset,fd=1
-    flowop writewholefile name=wrtfile1,srcfd=1,fd=1,iosize=$iosize
-    flowop closefile name=closefile1,fd=1
-    flowop openfile name=openfile1,filesetname=bigfileset,fd=1
-    flowop appendfilerand name=appendfilerand1,iosize=$meanappendsize,fd=1
-    flowop closefile name=closefile2,fd=1
-    flowop openfile name=openfile2,filesetname=bigfileset,fd=1
-    flowop readwholefile name=readfile1,fd=1,iosize=$iosize
-    flowop closefile name=closefile3,fd=1
-    flowop deletefile name=deletefile1,filesetname=bigfileset
-    flowop statfile name=statfile1,filesetname=bigfileset
-  }
-}
-
-run 60
+61.589: Run took 60 seconds...
+61.592: Per-Operation Breakdown
+statfile1            347907ops     5797ops/s   0.0mb/s    0.002ms/op [0.001ms - 3.556ms]
+deletefile1          347907ops     5797ops/s   0.0mb/s    0.996ms/op [0.013ms - 334.776ms]
+closefile3           347911ops     5797ops/s   0.0mb/s    0.773ms/op [0.001ms - 19.064ms]
+readfile1            347912ops     5797ops/s 766.5mb/s    0.042ms/op [0.001ms - 11.889ms]
+openfile2            347913ops     5797ops/s   0.0mb/s    1.462ms/op [0.006ms - 190.522ms]
+closefile2           347917ops     5797ops/s   0.0mb/s    0.691ms/op [0.001ms - 19.087ms]
+appendfilerand1      347925ops     5797ops/s  45.3mb/s    0.713ms/op [0.004ms - 18.998ms]
+openfile1            347927ops     5797ops/s   0.0mb/s    1.420ms/op [0.006ms - 177.196ms]
+closefile1           347941ops     5798ops/s   0.0mb/s    0.734ms/op [0.001ms - 19.047ms]
+wrtfile1             347947ops     5798ops/s 719.4mb/s    0.901ms/op [0.007ms - 19.103ms]
+createfile1          347953ops     5798ops/s   0.0mb/s    0.846ms/op [0.009ms - 176.711ms]
+61.592: IO Summary: 3827160 ops 63771.324 ops/s 5797/11595 rd/wr 1531.2mb/s 2.860ms/op
+61.592: Shutting down processes
 ```
-
-[[images/output-example.png]]
-
 Thought there were 50 threads defined in File-server workload (and therefore 50 flowop instances for every flowop in workload definition) Filenbench rolled up all statistics into per-flowop counters. Filebench does it by summing up statistics across all instances of the corresponding flowop. E.g., the second column shows the total number of executions of all instances of any given flowop. E.g., `readfile1` was executed 83,357 times in total, across *all* flowop instances (i.e., all flowops). Here is the description of all columns:
 
 1. Flowop name
