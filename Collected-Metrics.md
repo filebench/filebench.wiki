@@ -71,13 +71,15 @@ Without loosing generality, let's consider an example of the most common situati
 Though there are 50 threads defined in File-server workload (and therefore Filebench creates 50 flowop instances for every flowop in the workload definition) Filebench does not print 50 lines for every flowop. Instead, it aggregates per-flowop-instance metrics into per-flowop metrics in the output. For example, the total number of `readfile1` flowops *across all 50 threads* was 403,705. Here is the description of all fields in lines 03-13:
 
 1. Flowop name
-2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times as they run synchronously one after another. Slight difference in the numbers between flowops comes from the fact that some of the 50 threads stopped in the middle of the flowop execution loop.
+2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times (403,748) as they ran synchronously one after another. Slight differences in the numbers between flowops come from the fact that different threads stopped execution at different flowops in the end of the run. (Notice, in this example the maximum difference is, as expected, less than 50 - the total number of threads).
 3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (aggregated `fs_count`) by the duration of the benchmark run.
 4. Megabytes per second done by the flowop, computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
-5. Average latency of a flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat` (rolled-up) divided by the total number of flowop executions (`fs_count`)
-6. XXX: show an example of latenchy histogram.
+5. Average latency of the flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat`  divided by the total number of flowop executions (`fs_count`).
 
-Last thing to understand is IO Summary line. 916,927 is the sum of all *IO* and *AIO* flowop executions. (In this example, all flowops except `finish` are of IO category). 1672.077 is computed by deviding all *IO* and *AIO* executions (916,927) by the duration of the run (548 seconds). `152/304 rd/wr` is the number of `READ` and `WRITE` marked operations of *IO* and *AIO* type (`fs_rcount and `fs_wcunt`), divided by the total duration time.  In this case, only `readfile1` is a `READ` marked IO operations (152 = 83,357 / 548) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked IO operations: (304 = (83,357 + 83,357) / 548). `39.3mb/sec` is computed by the total number of bytes read or written (`fs_bytes`) for IO and AIO operations.
+Now, let's look at line 14 (IO Summary). 4,440,910 is the sum of all *I/O* and *Async I/O* flowop executions. In File-server example, all flowops are in I/O category so 4,440,910 is just the sum of 11 numbers above (roughly 11 * 
+403,700).
+
+1672.077 is computed by deviding all *IO* and *AIO* executions (916,927) by the duration of the run (548 seconds). `152/304 rd/wr` is the number of `READ` and `WRITE` marked operations of *IO* and *AIO* type (`fs_rcount and `fs_wcunt`), divided by the total duration time.  In this case, only `readfile1` is a `READ` marked IO operations (152 = 83,357 / 548) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked IO operations: (304 = (83,357 + 83,357) / 548). `39.3mb/sec` is computed by the total number of bytes read or written (`fs_bytes`) for IO and AIO operations.
 
 Finally, the last number - 109.934ms/op - is computed by dividing the total latency of *all* operations by the number of reads (`fs_rcount`) plius writes (`fs_wcount`). E.g., in this case the total latency is the sum of all individual latencies devided multiplied by the operations: 
 
@@ -95,3 +97,5 @@ _**This seems to be a clear bug, as we take *all* operations total latency but o
 * `createfile` does not write to a file, so not marked with `WRITE` attribute
 * explain synchronization steps
 * Some per-flowop-instance counters lik (fs_rcount and fs_wcount) seem to be redundant as flowops can be only READ or WRITE attributed. (Then why not use fs_count). However, there is a reason for that - composite flowops. Need to update this writing after we explain composite flowops (and make sure they work well).
+* give a lathist example
+* example with multiple threads and iters.
