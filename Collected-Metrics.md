@@ -48,33 +48,34 @@ Filebench workload generation can be initiated by three flavors of the `run` com
 
 3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the [File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f):
+Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the [File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f) run:
 
 ```
-61.589: Run took 60 seconds...
-61.592: Per-Operation Breakdown
-statfile1            347907ops     5797ops/s   0.0mb/s    0.002ms/op [0.001ms - 3.556ms]
-deletefile1          347907ops     5797ops/s   0.0mb/s    0.996ms/op [0.013ms - 334.776ms]
-closefile3           347911ops     5797ops/s   0.0mb/s    0.773ms/op [0.001ms - 19.064ms]
-readfile1            347912ops     5797ops/s 766.5mb/s    0.042ms/op [0.001ms - 11.889ms]
-openfile2            347913ops     5797ops/s   0.0mb/s    1.462ms/op [0.006ms - 190.522ms]
-closefile2           347917ops     5797ops/s   0.0mb/s    0.691ms/op [0.001ms - 19.087ms]
-appendfilerand1      347925ops     5797ops/s  45.3mb/s    0.713ms/op [0.004ms - 18.998ms]
-openfile1            347927ops     5797ops/s   0.0mb/s    1.420ms/op [0.006ms - 177.196ms]
-closefile1           347941ops     5798ops/s   0.0mb/s    0.734ms/op [0.001ms - 19.047ms]
-wrtfile1             347947ops     5798ops/s 719.4mb/s    0.901ms/op [0.007ms - 19.103ms]
-createfile1          347953ops     5798ops/s   0.0mb/s    0.846ms/op [0.009ms - 176.711ms]
-61.592: IO Summary: 3827160 ops 63771.324 ops/s 5797/11595 rd/wr 1531.2mb/s 2.860ms/op
-61.592: Shutting down processes
+01| 61.853: Run took 60 seconds...
+02| 61.855: Per-Operation Breakdown
+03| statfile1            403700ops     6728ops/s   0.0mb/s    0.002ms/op [0.001ms - 2.320ms]
+04| deletefile1          403700ops     6728ops/s   0.0mb/s    0.866ms/op [0.021ms - 244.148ms]
+05| closefile3           403702ops     6728ops/s   0.0mb/s    0.664ms/op [0.001ms - 10.680ms]
+06| readfile1            403705ops     6728ops/s 888.0mb/s    0.041ms/op [0.001ms - 7.077ms]
+07| openfile2            403706ops     6728ops/s   0.0mb/s    1.238ms/op [0.005ms - 19.114ms]
+08| closefile2           403715ops     6728ops/s   0.0mb/s    0.585ms/op [0.001ms - 13.162ms]
+09| appendfilerand1      403723ops     6728ops/s  52.5mb/s    0.605ms/op [0.000ms - 10.248ms]
+10| openfile1            403728ops     6728ops/s   0.0mb/s    1.210ms/op [0.007ms - 16.119ms]
+11| closefile1           403738ops     6729ops/s   0.0mb/s    0.636ms/op [0.001ms - 13.222ms]
+12| wrtfile1             403745ops     6729ops/s 834.3mb/s    0.808ms/op [0.012ms - 16.785ms]
+13| createfile1          403748ops     6729ops/s   0.0mb/s    0.754ms/op [0.012ms - 16.790ms]
+14| 61.855: IO Summary: 4440910 ops 74010.535 ops/s 6728/13457 rd/wr 1774.9mb/s 0.673ms/op
+15| 61.855: Shutting down processes
 ```
-Thought there were 50 threads defined in File-server workload (and therefore 50 flowop instances for every flowop in workload definition) Filenbench rolled up all statistics into per-flowop counters. Filebench does it by summing up statistics across all instances of the corresponding flowop. E.g., the second column shows the total number of executions of all instances of any given flowop. E.g., `readfile1` was executed 83,357 times in total, across *all* flowop instances (i.e., all flowops). Here is the description of all columns:
+
+Thought there are 50 threads defined in File-server workload (and therefore Filebench created 50 flowop instances for every flowop in the workload definition) Filebench aggregates per-flowop-instance metrics into per-flowop metrics in the output. For example, the total number of `readfile1` flowops *across all 50 threads* was 403,705. Here is the description of all fields in lines 03-13:
 
 1. Flowop name
-2. Total number of executions of this flowop (rolled-up `fs_count`)
-3. Flowops per second computed by dividing the total execution count for a flowop `fs_count` by the duration of the whole benchmark.
-4. Megabytes per second done by flowop, computed by deviding the total bytes count `fs_bytes`by the duration of the whole benchmark
-5. Average latency of per flowop execution. Computed by the rolled-up total flowop execution time `fs_total_lat` (rolled-up) divided by the total number of flowop executions (`fs_count`)
-6. The numbers in the bracket show the minimum and maximum latencies for this flowop (across all instances).
+2. Total number of executions of the flowop across all threads (aggregated `fs_count`). All flowops did approximately same amount of operations as they are executed one after another in a loop. Slight difference comes from the fact that some of the 50 threads stopped in the middle of the flowop execution loop.
+3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (aggregated `fs_count`) by the duration of the benchmark run.
+4. Megabytes per second done by the flowop, computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
+5. Average latency of a flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat` (rolled-up) divided by the total number of flowop executions (`fs_count`)
+6. XXX: show an example of latenchy histogram.
 
 Last thing to understand is IO Summary line. 916,927 is the sum of all *IO* and *AIO* flowop executions. (In this example, all flowops except `finish` are of IO category). 1672.077 is computed by deviding all *IO* and *AIO* executions (916,927) by the duration of the run (548 seconds). `152/304 rd/wr` is the number of `READ` and `WRITE` marked operations of *IO* and *AIO* type (`fs_rcount and `fs_wcunt`), divided by the total duration time.  In this case, only `readfile1` is a `READ` marked IO operations (152 = 83,357 / 548) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked IO operations: (304 = (83,357 + 83,357) / 548). `39.3mb/sec` is computed by the total number of bytes read or written (`fs_bytes`) for IO and AIO operations.
 
