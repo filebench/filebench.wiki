@@ -71,7 +71,7 @@ Without loosing generality, let's consider an example of the most common situati
 Though there are 50 threads defined in File-server workload (and therefore Filebench creates 50 flowop instances for every flowop in the workload definition) Filebench does not print 50 lines for every flowop. Instead, it aggregates per-flowop-instance metrics into per-flowop metrics in the output. For example, the total number of `readfile1` flowops *across all 50 threads* was 403,705. Here is the description of all fields in lines 03-13:
 
 1. Flowop name
-2. Total number of executions of the flowop across all threads (aggregated `fs_count`). All flowops did approximately same amount of operations as they are executed one after another in a loop. Slight difference comes from the fact that some of the 50 threads stopped in the middle of the flowop execution loop.
+2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times as they run synchronously one after another. Slight difference in the numbers between flowops comes from the fact that some of the 50 threads stopped in the middle of the flowop execution loop.
 3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (aggregated `fs_count`) by the duration of the benchmark run.
 4. Megabytes per second done by the flowop, computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
 5. Average latency of a flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat` (rolled-up) divided by the total number of flowop executions (`fs_count`)
