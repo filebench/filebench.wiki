@@ -23,9 +23,9 @@ Filebench further classifies flowop types (and corresponding flowop instances) i
 * **Composite**: (XXX: link to the composite flowops description);
 * **Other**: `hog`, `delay`, `eventlimit`, `bwlimit`, `iopslimit`, `opslimit`, `finishoncount`, `finishonbytes`;
 
-In addition, a flowop instance can have a number of **attributes** assigned. For this discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
+In addition, a flowop instance can have several **attributes** assigned. For this discussion only `READ` and `WRITE` attributes  are relevant. Flowop instances of type `write`, `writewholefile`, `appendfile`, and `appendfilerand` are marked with `WRITE` attribute, while `read` and `readwholefile` are marked with `READ` attribute. Other flowop types do not have these attributes set.
 
-While running, Filebench collects several metrics for every **running flowop instance**. This is done to avoid a situation when multiple threads update the same metric and therefore would require synchronization locking. The following per-flowop-instance  metrics are collected (in `struct flowstats`):
+While running, Filebench collects several metrics for **every running flowop instance**. This is done to avoid a situation when multiple threads update the same metric and therefore would require synchronization locking. The following per-flowop-instance  metrics are collected (in `struct flowstats`):
 
 * the number of times the flowop instance was executed (`fs_count`);
 * the number of read executions (`fs_rcount`). Increases by one per execution for `READ`-marked flowops;
@@ -35,7 +35,7 @@ While running, Filebench collects several metrics for every **running flowop ins
 * the number of bytes read (`fs_rbytes`). Increases only for `READ`-marked flowops;
 * the number of bytes written (`fs_wbytes`). Increases only for `WRITE`-marked flowops;
 
-* the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric.
+* the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric. To obtain a timestamp, Filebench uses `gethrtime()` function if it is provided by the compilation environment and conventional `gettimeofday()` otherwise.
 * maximum latency of the flowop instance (`fs_maxlat`);
 * minimum latency of the flowop instance (`fs_minlat`);
 * distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N greater than 0 and less than 63, Nth bucket covers [2^(N-1); 2^N) nanosecond latencies. Zeroth bucket collects latencies smaller than 1 nanosecond. 63rd latency collects all latencies greater than or equal to 2^62 nanoseconds (XXX: seems like an overkill).
@@ -48,7 +48,7 @@ Filebench workload generation can be initiated by three flavors of the `run` com
 
 3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-Let's consider the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the File-server workload:
+Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed only once at the end of the run. Here is an example output for the File-server workload:
 
 ```
 define process name=filereader,instances=1
