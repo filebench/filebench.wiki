@@ -1,4 +1,4 @@
-This page describes what performance metrics does Filebench collect and how.
+This page describes what performance metrics Filebench collects and how.
 
 During the benchmark's execution every flowop defined in Filebench personality file has one or more **running instances** - one per thread. For example, in the following workload:
 
