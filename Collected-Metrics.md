@@ -73,10 +73,10 @@ Though there are 50 threads defined in File-server workload (and therefore Fileb
 1. Flowop name
 2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times (403,748) as they ran synchronously one after another. Slight discrepancy in the numbers between different flowops come from the fact that different threads stopped execution at different flowops at the end of the run. (Notice, in this example the maximum discrepancy is, as expected, below 50 - the total number of threads).
 3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (first column) by the duration of the benchmark run (60 seconds in this example).
-4. Megabytes per second done by the flowop, computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
+4. Megabytes per second done by the flowop. This metric has a non-zero valu for flowops with `READ` and `WRITE` attributes  only. It is computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
 5. Average latency of the flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat`  divided by the total number of flowop executions (`fs_count`).
 
-Now, let's look at line 14 (IO Summary). 4,440,910 is the sum of all **I/O** and **Async I/O** flowop executions. In File-server example, all flowops are in I/O category so 4,440,910 is just the sum of 11 numbers above (roughly 11 * 
+Now, let's examine the line 14 ("IO Summary"). 4,440,910 is the sum of all **I/O** and **Async I/O** flowop executions. In File-server example, all flowops are in I/O category so 4,440,910 is just the sum of 11 numbers above (roughly 11 * 
 403,700). In the later example we will show that it is not always the case.
 
 1672.077 is computed by deviding all *IO* and *AIO* executions (916,927) by the duration of the run (548 seconds). `152/304 rd/wr` is the number of `READ` and `WRITE` marked operations of *IO* and *AIO* type (`fs_rcount and `fs_wcunt`), divided by the total duration time.  In this case, only `readfile1` is a `READ` marked IO operations (152 = 83,357 / 548) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked IO operations: (304 = (83,357 + 83,357) / 548). `39.3mb/sec` is computed by the total number of bytes read or written (`fs_bytes`) for IO and AIO operations.
