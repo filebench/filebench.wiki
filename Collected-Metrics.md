@@ -35,7 +35,7 @@ While running, Filebench collects several metrics for **every running flowop ins
 * the number of bytes read (`fs_rbytes`). Increases for `READ`-marked flowops only;
 * the number of bytes written (`fs_wbytes`). Increases for `WRITE`-marked flowops only;
 
-* the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric. To obtain a timestamp, Filebench uses `gethrtime()` function if it is provided by the compilation environment and conventional `gettimeofday()` otherwise.
+* the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric. To obtain a timestamp, Filebench uses `gethrtime()` function if it is available in the build environment and conventional `gettimeofday()` otherwise.
 * maximum latency of the flowop instance (`fs_maxlat`);
 * minimum latency of the flowop instance (`fs_minlat`);
 * distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N greater than 0 and less than 63, Nth bucket covers [2^(N-1); 2^N) nanosecond latencies. Zeroth bucket collects latencies smaller than 1 nanosecond. 63rd latency collects all latencies greater than or equal to 2^62 nanoseconds (XXX: seems like an overkill).
