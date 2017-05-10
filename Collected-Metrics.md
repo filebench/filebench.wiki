@@ -76,19 +76,23 @@ Though there are 50 threads defined in File-server workload (and therefore Fileb
 4. Megabytes per second done by the flowop. This metric has a non-zero valu for flowops with `READ` and `WRITE` attributes  only. It is computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
 5. Average latency of the flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat`  divided by the total number of flowop executions (`fs_count`).
 
-Now, let's examine the line 14 ("IO Summary"). 4,440,910 is the sum of all **I/O** and **Async I/O** flowop executions. In File-server example, all flowops are in I/O category so 4,440,910 is just the sum of 11 numbers above (roughly 11 * 
-403,700). In the later example we will show that it is not always the case.
+Line 14 ("IO Summary") contains the summary for **I/O** and **Async I/O** only. Let's examine this line field-by-field:
 
-1672.077 is computed by deviding all *IO* and *AIO* executions (916,927) by the duration of the run (548 seconds). `152/304 rd/wr` is the number of `READ` and `WRITE` marked operations of *IO* and *AIO* type (`fs_rcount and `fs_wcunt`), divided by the total duration time.  In this case, only `readfile1` is a `READ` marked IO operations (152 = 83,357 / 548) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked IO operations: (304 = (83,357 + 83,357) / 548). `39.3mb/sec` is computed by the total number of bytes read or written (`fs_bytes`) for IO and AIO operations.
+* `4,440,910 ops` is the sum of all **I/O** and **Async I/O** flowop executions. In File-server example, all flowops are in I/O category so 4,440,910 is just the sum of 11 numbers above. In the later example we will show that it is not always the case.
 
-Finally, the last number - 109.934ms/op - is computed by dividing the total latency of *all* operations by the number of reads (`fs_rcount`) plius writes (`fs_wcount`). E.g., in this case the total latency is the sum of all individual latencies devided multiplied by the operations: 
+* `74,010.535 ops/s` is the overall I/O throughput (in ops/sec) computed by dividing all **I/O** and **Async I/O** flowop executions (4,440,910) by the duration of the run (about 60 seconds).
+
+* `6728/13457 rd/wr` is the number of executions of `READ`/`WRITE` marked flowops of **I/O** and **Async I/O** type (`fs_rcount and `fs_wcunt`) divided by the total duration time.  In this case, only `readfile1` is a `READ`-marked  flowop (6728 = 40370 / 60) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked flowops (13457 = (403723 + 403745) / 60). 
+
+* `1774.9mb/sec` is the overal throughput of all I/O and Async I/O operatins in megabytes per second. It is computed by dividing thetotal number of bytes read or written (`fs_bytes`) for I/O and Async I/O operations by the runtime. It is equal to the sum of throughput fields in lines 03-13: 888.0 + 52.5 + 834.3 = 1774.9mb/s.
+
+* The last number before the square brackets - 0.673ms/op - is the average latency of I/O and Async I/O flowops and is computed by dividing the total latency of I/O and Async I/O flowops (`fs_total_lat`) by the number of those operations (`fs_count`). In this example, as all operations were executed almost the same number of times, it is roughly equal to the average latencies of individual flowops:
 
 ```
-0.000+1.296+9.052+0.004+205.664+1.411+0.002+28.594+4.113+0.004+0.224+76.439 = 326.803
-326.803×83357 = 27241317.671
-27241317.671÷(3×83357) = 108.934333333
+(0.002+0.866+0.664+0.041+1.238+0.585+0.605+1.210+0.636+0.808+0.754) / 11 = 0.673ms.op
 ```
-_**This seems to be a clear bug, as we take *all* operations total latency but only divide by the number of data operations (that do reads and writes).**_
+
+* The numbers in square brackets indicate maximum and minimum latencies across all executions of the flowop in all threads.
 
 ---
 
