@@ -48,7 +48,7 @@ Filebench workload generation can be initiated by three flavors of the `run` com
 
 3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
-Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the earlier mentioned per-flowop-instance metrics are collected throughout the whole run, never reset, and printed (in an aggregated form) only once at the end of the run. Here is an example output for the [File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f) run:
+Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the per-flowop-instance metrics are collected throughout the whole run, never reset, and printed (in an aggregated form) only once at the end of the run. Here is an example output for the [File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f) run:
 
 ```
 01| 61.853: Run took 60 seconds...
@@ -68,11 +68,11 @@ Without loosing generality, let's consider an example of the most common situati
 15| 61.855: Shutting down processes
 ```
 
-Though there are 50 threads defined in File-server workload (and therefore Filebench creates 50 flowop instances for every flowop in the workload definition) Filebench does not print 50 lines for every flowop. Instead, it aggregates per-flowop-instance metrics into per-flowop metrics in the output. For example, the total number of `readfile1` flowops *across all 50 threads* was 403,705. Here is the description of all fields in lines 03-13:
+Though there are 50 threads defined in File-server workload (and therefore Filebench creates 50 flowop instances for every flowop in the workload definition) Filebench does not print 50 lines for every flowop. Instead, it aggregates per-flowop-instance metrics into per-flowop metrics in the output. For example, the total number of `readfile1` flowops **across all 50 threads** was 403,705. Here is the description of all columns in lines 03-13:
 
 1. Flowop name
-2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times (403,748) as they ran synchronously one after another. Slight differences in the numbers between flowops come from the fact that different threads stopped execution at different flowops in the end of the run. (Notice, in this example the maximum difference is, as expected, less than 50 - the total number of threads).
-3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (aggregated `fs_count`) by the duration of the benchmark run.
+2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times (403,748) as they ran synchronously one after another. Slight discrepancy in the numbers between different flowops come from the fact that different threads stopped execution at different flowops at the end of the run. (Notice, in this example the maximum discrepancy is, as expected, below 50 - the total number of threads).
+3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (first column) by the duration of the benchmark run (60 seconds in this example).
 4. Megabytes per second done by the flowop, computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
 5. Average latency of the flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat`  divided by the total number of flowop executions (`fs_count`).
 
