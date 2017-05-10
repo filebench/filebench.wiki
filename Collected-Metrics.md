@@ -31,7 +31,7 @@ While running, Filebench collects several metrics for **every running flowop ins
 * the number of read executions (`fs_rcount`). Increases by one per execution for `READ`-marked flowops;
 * the number of write executions (`fs_wcount`). Increases  by one per execution for `WRITE`-marked flowops;
 
-* the number of bytes read or written by the flowop instance (`fs_bytes`);
+* the number of bytes read and written by the flowop instance (`fs_bytes`);
 * the number of bytes read (`fs_rbytes`). Increases only for `READ`-marked flowops;
 * the number of bytes written (`fs_wbytes`). Increases only for `WRITE`-marked flowops;
 
