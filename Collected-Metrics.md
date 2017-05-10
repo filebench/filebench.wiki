@@ -32,8 +32,8 @@ While running, Filebench collects several metrics for **every running flowop ins
 * the number of write executions (`fs_wcount`). Increases  by one per execution for `WRITE`-marked flowops;
 
 * the number of bytes read and written by the flowop instance (`fs_bytes`);
-* the number of bytes read (`fs_rbytes`). Increases only for `READ`-marked flowops;
-* the number of bytes written (`fs_wbytes`). Increases only for `WRITE`-marked flowops;
+* the number of bytes read (`fs_rbytes`). Increases for `READ`-marked flowops only;
+* the number of bytes written (`fs_wbytes`). Increases for `WRITE`-marked flowops only;
 
 * the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric. To obtain a timestamp, Filebench uses `gethrtime()` function if it is provided by the compilation environment and conventional `gettimeofday()` otherwise.
 * maximum latency of the flowop instance (`fs_maxlat`);
