@@ -82,7 +82,7 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** only. Let'
 
 * `74,010.535 ops/s` is the overall I/O throughput (in ops/sec) computed by dividing all I/O and Async I/O flowop executions (4,440,910) by the duration of the run (about 60 seconds).
 
-* `6728/13457 rd/wr` is the number of executions of `READ`/`WRITE` marked flowops of I/O and Async I/O type (`fs_rcount and `fs_wcunt`) divided by the total duration time.  In this case, only `readfile1` is a `READ`-marked  flowop (6728 = 40370 / 60) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked flowops (13457 = (403723 + 403745) / 60). 
+* `6728/13457 rd/wr` is the number of executions of `READ`/`WRITE` marked flowops of I/O and Async I/O category (`fs_rcount`/`fs_wcunt`) divided by the total duration time.  In this example, `readfile1` is the only `READ`-marked flowop (6,728 = 40,370 / 60) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked flowops (13,457 = (403,723 + 403,745) / 60). 
 
 * `1774.9mb/sec` is the overal throughput of all I/O and Async I/O operatins in megabytes per second. It is computed by dividing thetotal number of bytes read or written (`fs_bytes`) for I/O and Async I/O operations by the runtime. It is equal to the sum of throughput fields in lines 03-13: 888.0 + 52.5 + 834.3 = 1774.9mb/s.
 
