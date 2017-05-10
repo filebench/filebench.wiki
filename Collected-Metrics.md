@@ -75,6 +75,7 @@ Though there are 50 threads defined in File-server workload (and therefore Fileb
 3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (first column) by the duration of the benchmark run (60 seconds in this example).
 4. Megabytes per second done by the flowop. This metric has a non-zero valu for flowops with `READ` and `WRITE` attributes  only. It is computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
 5. Average latency of the flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat`  divided by the total number of flowop executions (`fs_count`).
+6. Finally, the numbers in the square brackets indicate maximum (`fs_maxlat`) and minimum latencies (`fs_minlat`) across all executions of the flowop in all threads.
 
 Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** only. Let's examine this line field-by-field:
 
@@ -84,22 +85,20 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** only. Let'
 
 * `6728/13457 rd/wr` is the number of executions of `READ`/`WRITE` marked flowops of I/O and Async I/O category (`fs_rcount`/`fs_wcunt`) divided by the total duration time.  In this example, `readfile1` is the only `READ`-marked flowop (6,728 = 40,370 / 60) and `appendfilerand1` and `wrtfile1` are `WRITE`-marked flowops (13,457 = (403,723 + 403,745) / 60). 
 
-* `1774.9mb/sec` is the overal throughput of all I/O and Async I/O flowops in megabytes per second. It is computed as a division of the total number of bytes read or written (`fs_bytes`) by I/O and Async I/O flowops by the runtime.  This metric is equal to the sum of throughput fields in lines 03-13: 888.0 + 52.5 + 834.3 = 1774.9mb/s.
+* `1774.9mb/sec` is the overall throughput of all I/O and Async I/O flowops in megabytes per second. It is computed as a division of the total number of bytes read or written (`fs_bytes`) by I/O and Async I/O flowops by the runtime.  This metric is equal to the sum of throughput fields in lines 03-13: 888.0 + 52.5 + 834.3 = 1774.9mb/s.
 
-* The last number before the square brackets - 0.673ms/op - is the average latency of I/O and Async I/O flowops and is computed by dividing the total latency of I/O and Async I/O flowops (`fs_total_lat`) by the number of those operations (`fs_count`). In this example, as all operations were executed almost the same number of times, it is roughly equal to the average latencies of individual flowops:
+* The last number before the square brackets - `0.673ms/op` - is the average latency of I/O and Async I/O flowops and is computed by dividing the total latency of I/O and Async I/O flowops (`fs_total_lat`) by the number of flowop executions (`fs_count`). In this example, as all flowops were executed almost the same number of times, the metrics is roughly equal to the average latency of individual flowops:
 
 ```
-(0.002+0.866+0.664+0.041+1.238+0.585+0.605+1.210+0.636+0.808+0.754) / 11 = 0.673ms.op
+(0.002+0.866+0.664+0.041+1.238+0.585+0.605+1.210+0.636+0.808+0.754) / 11 = 0.673ms/op
 ```
+### Other examples
 
-* The numbers in square brackets indicate maximum and minimum latencies across all executions of the flowop in all threads.
+XXX
 
----
-
-### Scratch Area
-* Describe controlstats and per-thread stats as well.
-* `createfile` does not write to a file, so not marked with `WRITE` attribute
-* explain synchronization steps
-* Some per-flowop-instance counters lik (fs_rcount and fs_wcount) seem to be redundant as flowops can be only READ or WRITE attributed. (Then why not use fs_count). However, there is a reason for that - composite flowops. Need to update this writing after we explain composite flowops (and make sure they work well).
+### Todo
 * give a lathist example
-* example with multiple threads and iters.
+* example with multiple threads,processes, and iters.
+* Describe controlstats and per-thread stats as well.
+* Explain synchronization steps
+* Some per-flowop-instance counters like fs_rcount and fs_wcount seem to be redundant as flowops can be only READ or WRITE attributed. (Then why not use fs_count). However, there is a reason for that - composite flowops. Need to update this writing after we explain composite flowops (and make sure they work well).
