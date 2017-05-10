@@ -42,7 +42,7 @@ While running, Filebench collects several metrics for **every running flowop ins
 
 Filebench workload generation can be initiated by three flavors of the `run` command:
 
-1. `run [runtime]` - runs workload for `runtime` seconds. If `runtime` is not specified and Filebench runs in the timeout mode (XXX add link to the modes), then the `runtime` is set to 60 seconds. Performance metrics are printed only once in the end of the execution.
+1. `run [runtime]` - runs workload for `runtime` seconds. If `runtime` is not specified and Filebench runs in the [timeout mode](https://github.com/filebench/filebench/wiki/Workload-model-language#set-mode), then the `runtime` is set to 60 seconds. Performance metrics are printed only once in the end of the execution.
 
 2. `psrun [period] [runtime]` - runs workload for `runtime` seconds and prints metrics every `[period]` seconds. The metrics are not reset during the run and therefore accumulate over time.
 
