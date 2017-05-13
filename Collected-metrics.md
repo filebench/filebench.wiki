@@ -94,10 +94,23 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** flowops on
 ```
 ### Other examples
 
+Now, let's consider a workload that has not only I/O flowops:
+
+```
+9.009: Run took 8 seconds...
+9.009: Per-Operation Breakdown
+finish               128ops       16ops/s   0.0mb/s    0.000ms/op [0.000ms - 0.001ms]
+sync-file            128ops       16ops/s   0.0mb/s   33.065ms/op [21.598ms - 221.742ms]
+append-file          131073ops    16382ops/s 128.0mb/s    0.021ms/op [0.004ms - 8.966ms]
+9.009: IO Summary: 131201 ops 16397.770 ops/s 0/16382 rd/wr 128.0mb/s 0.053ms/op
+9.009: Shutting down processes
+```
+
 XXX
 
 ### Todo
 * give a lathist example
+* give example with psrun
 * example with multiple threads,processes, and iters.
 * Describe controlstats and per-thread stats as well.
 * Explain synchronization steps
