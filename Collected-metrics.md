@@ -94,7 +94,7 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** flowops on
 ```
 ### Other examples
 
-Now, let's consider a workload that has not only I/O flowops:
+Now, let's consider a workload that has not only I/O flowops - [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f):
 
 ```
 9.009: Run took 8 seconds...
