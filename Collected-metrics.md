@@ -102,3 +102,4 @@ XXX
 * Describe controlstats and per-thread stats as well.
 * Explain synchronization steps
 * Some per-flowop-instance counters like fs_rcount and fs_wcount seem to be redundant as flowops can be only READ or WRITE attributed. (Then why not use fs_count). However, there is a reason for that - composite flowops. Need to update this writing after we explain composite flowops (and make sure they work well).
+* Link flowop types and other terms to corresponding pages (e.g., WML page with flowop types desciroption)
