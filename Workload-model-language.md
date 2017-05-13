@@ -1983,7 +1983,7 @@ to one per event. If a target flowop is specified than the operations
 
 #### finishoncount
 
-Stops the filebench run when the number of I/O operations specified by
+Stops the filebench run when the number of **any** I/O operations specified by
 `value` have been performed. If a target flowop is specified than the
 operations count produced by that particular flowop (separately for each
 thread) determines when to stop.
