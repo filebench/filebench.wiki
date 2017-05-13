@@ -38,7 +38,7 @@ While running, Filebench collects several metrics for **every running flowop ins
 * the total accumulated latency of the flowop in nanoseconds (`fs_total_lat`). Filebench updates this field in the following way. The timestamp is noted before and after the flowop execution. The difference is added to `fs_total_lat` metric. To obtain a timestamp, Filebench uses `gethrtime()` function if it is available in the build environment and conventional `gettimeofday()` otherwise.
 * maximum latency of the flowop instance (`fs_maxlat`);
 * minimum latency of the flowop instance (`fs_minlat`);
-* distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N greater than 0 and less than 63, Nth bucket covers [2^(N-1); 2^N) nanosecond latencies. Zeroth bucket collects latencies smaller than 1 nanosecond. 63rd latency collects all latencies greater than or equal to 2^62 nanoseconds (XXX: seems like an overkill). This metric is collected only if [latency histogram connection is enabled](https://github.com/filebench/filebench/wiki/Workload-model-language#enable).
+* distribution of latencies in 64 buckets (0-63) (`fs_distribution`). For N greater than 0 and less than 63, Nth bucket covers [2^(N-1); 2^N) nanosecond latencies. Zeroth bucket collects latencies smaller than 1 nanosecond. 63rd latency collects all latencies greater than or equal to 2^62 nanoseconds (XXX: seems like an overkill). This metric is collected only if [latency histogram collection is enabled](https://github.com/filebench/filebench/wiki/Workload-model-language#enable).
 
 Filebench workload generation can be initiated by three flavors of the `run` command:
 
@@ -46,7 +46,7 @@ Filebench workload generation can be initiated by three flavors of the `run` com
 
 2. `psrun [period] [runtime]` - runs workload for `runtime` seconds and prints metrics every `[period]` seconds. The metrics are not reset during the run and therefore accumulate over time.
 
-3. `psrun -[period] [runtime]` - run workload for `runtime` seconds, print metrics and **reset** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
+3. `psrun -[period] [runtime]` - runs workload for `runtime` seconds, prints metrics and **resets** them every `[period]` seconds. Therefore, printed metrics represent only the last `[period]` seconds.
 
 Without loosing generality, let's consider an example of the most common situation when the `run [runtime]` command is used. In this case, the per-flowop-instance metrics are collected throughout the whole run, never reset, and printed (in an aggregated form) only once at the end of the run. Here is an example output for the [File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f) run:
 
@@ -71,13 +71,13 @@ Without loosing generality, let's consider an example of the most common situati
 Though there are 50 threads defined in File-server workload (and therefore Filebench creates 50 flowop instances for every flowop in the workload definition) Filebench does not print 50 lines for every flowop. Instead, it aggregates per-flowop-instance metrics into per-flowop metrics in the output. For example, the total number of `readfile1` flowops **across all 50 threads** was 403,705. Here is the description of all columns in lines 03-13:
 
 1. Flowop name
-2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times (403,748) as they ran synchronously one after another. Slight discrepancy in the numbers between different flowops come from the fact that different threads stopped execution at different flowops at the end of the run. (Notice, in this example the maximum discrepancy is, as expected, below 50 - the total number of threads).
+2. Total number of executions of the flowop across all threads (aggregated `fs_count`). In the above example, all flowops executed approximately same number of times (403,748) as they ran synchronously one after another. Slight discrepancies in the numbers between different flowops come from the fact that different threads stopped execution at different flowops at the end of the run. (Notice, in this example the maximum discrepancy is, as expected, below 50 - the total number of threads).
 3. Flowops per second computed by dividing the aggregated execution count of the flowop across all threads (first column) by the duration of the benchmark run (60 seconds in this example).
-4. Megabytes per second done by the flowop. This metric has a non-zero valu for flowops with `READ` and `WRITE` attributes  only. It is computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
-5. Average latency of the flowop execution. Computed by the aggregated total flowop execution time `fs_total_lat`  divided by the total number of flowop executions (`fs_count`).
+4. Average throughput (in megabytes per second) achieved by the flowop. This metric has a non-zero value for flowops with `READ` and `WRITE` attributes  only. It is computed by dividing the aggregated bytes count `fs_bytes` by the duration of the benchmark run.
+5. Average latency of the flowop execution. Computed as a division of aggregated total flowop execution time `fs_total_lat`  by the total number of flowop executions (`fs_count`).
 6. Finally, the numbers in the square brackets indicate maximum (`fs_maxlat`) and minimum latencies (`fs_minlat`) across all executions of the flowop in all threads.
 
-Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** only. Let's examine this line field-by-field:
+Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** flowops only. Let's examine this line field-by-field:
 
 * `4,440,910 ops` is the sum of all I/O and Async I/O flowop executions. In File-server example, all flowops are in I/O category so 4,440,910 is just the sum of 11 numbers above. In the later example we will show that it is not always the case.
 
