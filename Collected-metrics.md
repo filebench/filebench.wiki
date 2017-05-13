@@ -12,7 +12,7 @@ During the benchmark's execution every flowop defined in Filebench's personality
 07  }
 ```
 
-each of the `openOP`, `readOP`, and `closeOP` flowops will have six running instances - 2 processes multiplied by 3 threads.
+each of the `openOP`, `readOP`, and `closeOP` flowops induce six running instances during the run - 2 processes multiplied by 3 threads.
 
 Every flowop instance has a **type** (e.g., `openfile`, `readwholefile`, and `closefile` in the listing above). 
 Filebench further classifies flowop types (and corresponding flowop instances) into several **categories**:
