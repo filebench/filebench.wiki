@@ -94,7 +94,7 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** flowops on
 ```
 ### Other examples
 
-Now, let's consider a workload that has not only I/O flowops - [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f):
+Now, let's consider a workload that has not only I/O flowops and also uses `iters` attribute to have more execution of one flowop than annther - [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f). This single-treaded workload writes sequentially to a file 8KB units until the file reaches 4GB size. Every 1024 writes (8MB) the thread syncs the file to disk. Here is an example output:
 
 ```
 9.009: Run took 8 seconds...
@@ -106,7 +106,13 @@ append-file          131073ops    16382ops/s 128.0mb/s    0.021ms/op [0.004ms - 
 9.009: Shutting down processes
 ```
 
-XXX
+The differences compared to the previous example are the following:
+
+1. `131201` operations in the "IO Summary" line do not include `128` finish flowops, because they are not of I/O category.
+
+2. Average I/O flowop latency is `0.053ms/op`, which is not the average of `33.065ms/op` (sync-file) and `0.021ms/op` (append-file). This is because there were much more (`131201`) append-file operations than sync-file operations (`128`).
+
+3. One interesting observation shows, how fast are buffered writes (`0.021ms/op` on average) compared to sync - (`33.065`ms/op).
 
 ### Todo
 * give a lathist example
