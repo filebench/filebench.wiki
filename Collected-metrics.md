@@ -94,7 +94,7 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** flowops on
 ```
 ### Other examples
 
-Let's now consider a workload that has flowops of not only *Sync I/O* category but of other categories as well - [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f). In addition, this workload uses `iters` attribute to execute one flowop more frequently than others. Specifically, this single-treaded workload writes sequentially to a file in 8KB units until the file reaches 1GB size. Every 1024 writes (8MB) the thread syncs the file to disk. Here is an example output:
+Let's now consider an example of a workload that contains flowops of not only Sync I/O category but of other categories as well - [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f). This workload uses `iters=` attribute to execute one flowop (`append-file`) more frequently than others. Specifically, [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f) is a single-threaded workload that writes sequentially to a single file in 8KB I/O-size units until the file reaches 1GB size. Every 1024 writes (8MB) the thread syncs the file to disk. Here is an example output:
 
 ```
 9.009: Run took 8 seconds...
@@ -106,13 +106,11 @@ append-file          131073ops    16382ops/s 128.0mb/s    0.021ms/op [0.004ms - 
 9.009: Shutting down processes
 ```
 
-The differences compared to the previous example are the following:
+The differences compared to the previous workload ([File-server workload](https://github.com/filebench/filebench/blob/master/workloads/fileserver.f)) are the following:
 
-1. `131201` operations in the "IO Summary" line do not include `128` finish flowops, because they are not of I/O category.
+1. `131201` operations in the "IO Summary" line do not include `128` finish flowops because they are not of I/O category.
 
-2. Average I/O flowop latency is `0.053ms/op`, which is not the average of `33.065ms/op` (sync-file) and `0.021ms/op` (append-file). This is because there were much more (`131201`) append-file operations than sync-file operations (`128`).
-
-3. One interesting observation shows, how fast are buffered writes (`0.021ms/op` on average) compared to sync - (`33.065`ms/op).
+2. Average I/O flowop latency is `0.053ms/op`, which is not the average of `33.065ms/op` (`sync-file`) and `0.021ms/op` (`append-file`). This is because there were much more (`131201`) `append-file` operations than `sync-file` operations (`128`). So, `33.065ms/op` is the average of latencies of `131201`  `append-file` and `128` `sync-file` operation - (131,201 * 0.021 + 128 * 33.065) /  (131,201 + 128) = 0.053ms/op)
 
 ### Todo
 * give a lathist example
