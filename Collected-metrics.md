@@ -92,7 +92,7 @@ Line 14 ("IO Summary") contains the summary for **I/O and Async I/O** flowops on
 ```
 (0.002+0.866+0.664+0.041+1.238+0.585+0.605+1.210+0.636+0.808+0.754) / 11 = 0.673ms/op
 ```
-### Other examples
+### Example of workload with non-I/O flowops and `iters=` attribute
 
 Let's now consider an example of a workload that contains flowops of not only Sync I/O category but of other categories as well - [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f). This workload uses `iters=` attribute to execute one flowop (`append-file`) more frequently than others. Specifically, [filemicro_writefsync](https://github.com/filebench/filebench/blob/master/workloads/filemicro_writefsync.f) is a single-threaded workload that writes sequentially to a single file in 8KB I/O-size units until the file reaches 1GB size. Every 1024 writes (8MB) the thread syncs the file to disk. Here is an example output:
 
@@ -112,10 +112,31 @@ The differences compared to the previous workload ([File-server workload](https:
 
 2. Average I/O flowop latency is `0.053ms/op`, which is not the average of `33.065ms/op` (`sync-file`) and `0.021ms/op` (`append-file`). This is because there were much more (`131201`) `append-file` operations than `sync-file` operations (`128`). So, `33.065ms/op` is the average of latencies of `131201`  `append-file` and `128` `sync-file` operation - (131,201 * 0.021 + 128 * 33.065) /  (131,201 + 128) = 0.053ms/op)
 
+### Example of workload with several different threads
+
+```
+```
+
+### Example of workload with composite flowops ([createdelete-swing.f](https://github.com/filebench/filebench/blob/master/workloads/createdelete-swing.f))
+
+```
+61.043: Run took 60 seconds...
+61.043: Per-Operation Breakdown
+crprocwake           155ops        3ops/s   0.0mb/s    0.390ms/op [0.004ms - 14.382ms]
+dodelete             155000ops     2583ops/s   0.0mb/s    0.104ms/op [0.067ms - 9.680ms]
+delprocblock         155ops        3ops/s   0.0mb/s  280.512ms/op [232.126ms - 403.106ms]
+crprocblock          155ops        3ops/s   0.0mb/s  105.116ms/op [85.425ms - 166.493ms]
+wakeupdelproc        155ops        3ops/s   0.0mb/s    0.669ms/op [0.004ms - 13.426ms]
+createandclose.crlimit 0ops        0ops/s   0.0mb/s    0.000ms/op [0.000ms - 0.000ms]
+createandclose.closefile 155133ops     2585ops/s   0.0mb/s    0.003ms/op [0.001ms - 3.223ms]
+createandclose.whritewholefile 155133ops     2585ops/s 1262.4mb/s    0.255ms/op [0.177ms - 9.114ms]
+createandclose.createfile 155134ops     2585ops/s   0.0mb/s    0.020ms/op [0.007ms - 7.336ms]
+createandclose       0ops        0ops/s   0.0mb/s    0.000ms/op [0.000ms - 0.000ms]
+61.043: IO Summary: 620400 ops 10339.007 ops/s 0/2585 rd/wr 1262.4mb/s 0.096ms/op
+```
+### Example of workload with latency histogram
+
 ### Todo
-* give a lathist example
-* give example with psrun
-* example with multiple threads,processes, and iters.
 * Describe controlstats and per-thread stats as well.
 * Explain synchronization steps
 * Some per-flowop-instance counters like fs_rcount and fs_wcount seem to be redundant as flowops can be only READ or WRITE attributed. (Then why not use fs_count). However, there is a reason for that - composite flowops. Need to update this writing after we explain composite flowops (and make sure they work well).
