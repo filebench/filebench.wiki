@@ -8,17 +8,9 @@ Random variables currently supported by Filebench should eventually be replaced 
 
 ## Listing supported custom variables
 
-The following directive defines a new custom variable in WML:
-
-'''
-define cvar name=$<mycvar>,type=<mytype>,parameters=<parameter string>,min=<minimum value>,max=<maximum value>,round=<round off value>
-'''
-
-After '$mycvar' is defined it can be used anywhere in the workload description where a constant number can be used.
-
 To list available cvar types:
 
-'''
+```
 $ filebench -c
 0.000: Allocated 173MB of shared memory
 Custom variable types supported:
@@ -30,11 +22,11 @@ Custom variable types supported:
   cvar-normal
   cvar-triangular
   cvar-uniform
-'''
+```
 
 To list the parameters and the version of the corresponding cvar type:
 
-'''
+```
 $ filebench -c cvar-gamma
 0.000: Allocated 173MB of shared memory
 Custom variable type: cvar-gamma
@@ -47,9 +39,18 @@ Usage:
 	gamma		1.5
 Use ';' to delimit parameters and ':' to delimit key-value pairs.
 Example: 'mean:4096.0;gamma:1.5'
-'''
+```
 
 ## WML Syntax
+
+
+The following directive defines a new custom variable in WML:
+
+```
+define cvar name=$<mycvar>,type=<mytype>,parameters=<parameter string>,min=<minimum value>,max=<maximum value>,round=<round off value>
+```
+
+After '$mycvar' is defined it can be used anywhere in the workload description where a constant number can be used.
 
 
 
