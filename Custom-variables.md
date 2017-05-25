@@ -1,4 +1,11 @@
-This page describes custom distributions supported by Filebench.
+## Description
+
+In its earlier versions, Filebench supported the concept of **random variables**. A fixed set of random variable distributions - uniform, gamma, and table - were supported. To add a new distribution a user would have to modify the WML and write new code inside Filebench.
+
+Filebench **custom variables** are designed to allow easier addition of new distributions to Filebench. Every distribution is implemented in a separate library. A user can easily implement a new distribution by implementing a well defined interface, without the need to change WML or understand Filebench's code.
+## Creating your own distribution
+
+## Supported Distributions
 
 #### Uniform Distribution
 
