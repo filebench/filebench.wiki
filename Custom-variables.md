@@ -3,6 +3,56 @@
 In its earlier versions, Filebench supported the concept of **random variables**. A fixed set of random variable distributions - uniform, gamma, and table - were supported. To add a new distribution a user would have to modify the WML and write new code inside Filebench.
 
 Filebench **custom variables** are designed to allow easier addition of new distributions to Filebench. Every distribution is implemented in a separate library. A user can easily implement a new distribution by implementing a well defined interface, without the need to change WML or understand Filebench's code.
+
+Random variables currently supported by Filebench should eventually be replaced by cvars. Later we'll add "DEPRICATED" warning to the regular/random Filebench variables. Even later we'll remove their support completely.
+
+## Listing supported custom variables
+
+The following directive defines a new custom variable in WML:
+
+'''
+define cvar name=$<mycvar>,type=<mytype>,parameters=<parameter string>,min=<minimum value>,max=<maximum value>,round=<round off value>
+'''
+
+After '$mycvar' is defined it can be used anywhere in the workload description where a constant number can be used.
+
+To list available cvar types:
+
+'''
+$ filebench -c
+0.000: Allocated 173MB of shared memory
+Custom variable types supported:
+  cvar-gamma
+  cvar-erlang
+  cvar-weibull
+  cvar-lognormal
+  cvar-exponential
+  cvar-normal
+  cvar-triangular
+  cvar-uniform
+'''
+
+To list the parameters and the version of the corresponding cvar type:
+
+'''
+$ filebench -c cvar-gamma
+0.000: Allocated 173MB of shared memory
+Custom variable type: cvar-gamma
+Supporting library: /usr/local/lib/filebench/libcvar-gamma.so
+Version: 0.1.1 (alpha)
+Usage:
+	parameter	default
+	---------	-------
+	mean		4096.0
+	gamma		1.5
+Use ';' to delimit parameters and ':' to delimit key-value pairs.
+Example: 'mean:4096.0;gamma:1.5'
+'''
+
+## WML Syntax
+
+
+
 ## Creating your own distribution
 
 ## Supported Distributions
