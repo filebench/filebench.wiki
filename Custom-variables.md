@@ -43,7 +43,6 @@ Example: 'mean:4096.0;gamma:1.5'
 
 ## WML Syntax
 
-
 The following directive defines a new custom variable in WML:
 
 ```
@@ -53,8 +52,9 @@ define cvar name=$<mycvar>,type=<mytype>,parameters=<parameter string>,min=<mini
 After '$mycvar' is defined it can be used anywhere in the workload description where a constant number can be used.
 
 
-
 ## Creating your own distribution
+
+Read this page on how to create your own distirbutions: 
 
 ## Supported Distributions
 
