@@ -6,9 +6,9 @@ Filebench **custom variables** (supported starting from version 1.5) were design
 
 Custom variables will completely replace random variables in the near future. We will first add `DEPRICATED` warning to the regular/random Filebench variables. Later, we will remove random variables support completely.
 
-## Listing supported custom variables
+## Listing supported custom variable types
 
-To list available cvar types:
+To list support custom variable types:
 
 ```
 $ filebench -c
@@ -24,7 +24,7 @@ Custom variable types supported:
   cvar-uniform
 ```
 
-To list the parameters and the version of the corresponding cvar type:
+To list the version and parameters of a specific custom variable type:
 
 ```
 $ filebench -c cvar-gamma
