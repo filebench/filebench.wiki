@@ -1,6 +1,6 @@
 ## Description
 
-Before version 1.5, Filebench implemented the concept of **random variables**. Only three random variable distributions were supported: uniform, gamma, and table. To add a new distribution to Filebench a user would have to modify both WML grammar and Filebench internals.
+Before version 1.5, Filebench implemented the concept of **random variables**. Only three random variable distributions were supported: `uniform`, `gamma`, and `table`. To add a new distribution to Filebench a user would have to modify both WML grammar and Filebench internals.
 
 Filebench **custom variables** (supported starting from version 1.5) were designed to simplify the addition of new distributions to Filebench. Every custom variable distribution is implemented in a separate dynamic library. To add a new distribution, a user needs to implement a well defined interface of 2 to 8 functions without the need to change WML grammar or understand Filebench's code.
 
