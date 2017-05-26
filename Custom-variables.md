@@ -24,7 +24,7 @@ Custom variable types supported:
   cvar-uniform
 ```
 
-To list the version and parameters of a specific custom variable type:
+To list the version and parameters (with their default values) of a specific custom variable type:
 
 ```
 $ filebench -c cvar-gamma
@@ -41,13 +41,28 @@ Use ';' to delimit parameters and ':' to delimit key-value pairs.
 Example: 'mean:4096.0;gamma:1.5'
 ```
 
-## WML Syntax
+## Custom variables WML syntax
 
-The following directive defines a new custom variable in WML:
+To use a custom variable one first needs to define it. The following directive defines a new custom variable in WML:
 
 ```
-define cvar name=$<mycvar>,type=<mytype>,parameters=<parameter string>,min=<minimum value>,max=<maximum value>,round=<round off value>
+set $<varname>=cvar(type=<type>,parameters=<parameters>[,min=<min>][,max=<max>][,round=<round>])
 ```
+
+For example, the snippet below define a `$filesize` custom variable that follows gamma distribution with mean equal to 128KiB, gamma equal to 1.5, minimum and maximum values of 4KiB and 512KiB (respectively), and every value of `$filesize` being a multiple of 4KiB. Furthemore, the snippet below also asks Filebench to create file with $filesize distribution:
+
+```
+set $filesize=cvar(type=cvar-gamma,parameters=mean:131072;gamma:1.5,min=4096,max=524288,round=4096)
+
+define fileset name=myfileset,path=/tmp/,entries=1000,filesize=$filesize,prealloc                              
+
+create files
+```
+
+The following attributes can to be defined:
+
+
+
 
 After '$mycvar' is defined it can be used anywhere in the workload description where a constant number can be used.
 
